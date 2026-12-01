@@ -2,9 +2,10 @@
 
 import java.io.IOException;
 import tfw.check.Argument;
+import tfw.check.Arguments;
 import tfw.check.ClosedManager;
 
-<span class="nc" id="L7">public abstract class AbstractBitIla implements BitIla {</span>
+<span class="nc" id="L8">public abstract class AbstractBitIla implements BitIla {</span>
     protected abstract void closeImpl() throws IOException;
 
     protected abstract void getImpl(
@@ -13,48 +14,51 @@ import tfw.check.ClosedManager;
 
     protected abstract long lengthInBitsImpl() throws IOException;
 
-<span class="nc" id="L16">    private final ClosedManager closedManager = new ClosedManager();</span>
+<span class="nc" id="L17">    private final ClosedManager closedManager = new ClosedManager();</span>
 
     @Override
     public final long lengthInBits() throws IOException {
-<span class="nc" id="L20">        checkClosed();</span>
+<span class="nc" id="L21">        checkClosed();</span>
 
-<span class="nc" id="L22">        return lengthInBitsImpl();</span>
+<span class="nc" id="L23">        return lengthInBitsImpl();</span>
     }
 
     @Override
     public final void get(
             final long[] array, final long arrayOffsetInBits, final long ilaStartInBits, final long lengthInBits)
             throws IOException {
-<span class="nc" id="L29">        checkClosed();</span>
+<span class="nc" id="L30">        checkClosed();</span>
 
-<span class="nc" id="L31">        Argument.assertNotNull(array, &quot;array&quot;);</span>
-<span class="nc" id="L32">        Argument.assertNotLessThan(arrayOffsetInBits, 0, &quot;offset&quot;);</span>
-<span class="nc" id="L33">        Argument.assertLessThan(arrayOffsetInBits, MAX_BITS_IN_ARRAY, &quot;arrayOffsetInBits&quot;, &quot;MAX_BITS_IN_ARRAY&quot;);</span>
-<span class="nc" id="L34">        Argument.assertLessThan(</span>
-                arrayOffsetInBits + lengthInBits, array.length * (long) Long.SIZE, &quot;offset&quot;, &quot;array.length&quot;);
-<span class="nc" id="L36">        Argument.assertNotLessThan(ilaStartInBits, 0, &quot;start&quot;);</span>
-<span class="nc" id="L37">        Argument.assertNotLessThan(lengthInBits, 0, &quot;length&quot;);</span>
-<span class="nc" id="L38">        Argument.assertLessThan(lengthInBits, MAX_BITS_IN_ARRAY, &quot;lengthInBits&quot;, &quot;MAX_BITS_IN_ARRAY&quot;);</span>
-<span class="nc" id="L39">        Argument.assertNotGreaterThan(</span>
-<span class="nc" id="L40">                ilaStartInBits + lengthInBits, lengthInBits(), &quot;start+length&quot;, &quot;Ila.lengthInBits()&quot;);</span>
+<span class="nc" id="L32">        Argument.assertNotNull(array, &quot;array&quot;);</span>
+<span class="nc" id="L33">        Argument.assertNotLessThan(arrayOffsetInBits, 0, &quot;offset&quot;);</span>
+<span class="nc" id="L34">        Argument.assertLessThan(arrayOffsetInBits, MAX_BITS_IN_ARRAY, &quot;arrayOffsetInBits&quot;, &quot;MAX_BITS_IN_ARRAY&quot;);</span>
 
-<span class="nc bnc" id="L42" title="All 2 branches missed.">        if (lengthInBits == 0) {</span>
-<span class="nc" id="L43">            return;</span>
+<span class="nc" id="L36">        final long arrayLengthInBits = array.length * (long) Long.SIZE;</span>
+
+<span class="nc" id="L38">        Argument.assertNotGreaterThan(arrayOffsetInBits, arrayLengthInBits, &quot;offset&quot;, &quot;arrayLengthInBits&quot;);</span>
+<span class="nc" id="L39">        Arguments.checkLessThanOrEqual(lengthInBits, &quot;length&quot;, arrayLengthInBits - arrayOffsetInBits);</span>
+<span class="nc" id="L40">        Argument.assertNotLessThan(ilaStartInBits, 0, &quot;start&quot;);</span>
+<span class="nc" id="L41">        Argument.assertNotLessThan(lengthInBits, 0, &quot;length&quot;);</span>
+<span class="nc" id="L42">        Argument.assertLessThan(lengthInBits, MAX_BITS_IN_ARRAY, &quot;lengthInBits&quot;, &quot;MAX_BITS_IN_ARRAY&quot;);</span>
+<span class="nc" id="L43">        Argument.assertNotGreaterThan(</span>
+<span class="nc" id="L44">                ilaStartInBits + lengthInBits, lengthInBits(), &quot;start+length&quot;, &quot;Ila.lengthInBits()&quot;);</span>
+
+<span class="nc bnc" id="L46" title="All 2 branches missed.">        if (lengthInBits == 0) {</span>
+<span class="nc" id="L47">            return;</span>
         }
 
-<span class="nc" id="L46">        getImpl(array, arrayOffsetInBits, ilaStartInBits, lengthInBits);</span>
-<span class="nc" id="L47">    }</span>
+<span class="nc" id="L50">        getImpl(array, arrayOffsetInBits, ilaStartInBits, lengthInBits);</span>
+<span class="nc" id="L51">    }</span>
 
     @Override
     public final void close() throws IOException {
-<span class="nc bnc" id="L51" title="All 2 branches missed.">        if (closedManager.close()) {</span>
-<span class="nc" id="L52">            closeImpl();</span>
+<span class="nc bnc" id="L55" title="All 2 branches missed.">        if (closedManager.close()) {</span>
+<span class="nc" id="L56">            closeImpl();</span>
         }
-<span class="nc" id="L54">    }</span>
+<span class="nc" id="L58">    }</span>
 
     protected void checkClosed() {
-<span class="nc" id="L57">        closedManager.checkClosed();</span>
-<span class="nc" id="L58">    }</span>
+<span class="nc" id="L61">        closedManager.checkClosed();</span>
+<span class="nc" id="L62">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

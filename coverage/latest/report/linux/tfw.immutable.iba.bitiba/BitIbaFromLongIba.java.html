@@ -8,11 +8,12 @@ import tfw.immutable.ila.bitila.BitIlaUtil;
 
 public final class BitIbaFromLongIba {
 <span class="nc" id="L10">    private static final BigInteger LONG_SIZE = BigInteger.valueOf(Long.SIZE);</span>
+<span class="nc" id="L11">    private static final BigInteger LONG_SIZE_MINUS_ONE = LONG_SIZE.subtract(BigInteger.ONE);</span>
 
     private BitIbaFromLongIba() {}
 
     public static BitIba create(final LongIba longIba, final int firstLongOffsetInBits, final BigInteger lengthInBits) {
-<span class="nc" id="L15">        return new BitIbaImpl(longIba, firstLongOffsetInBits, lengthInBits);</span>
+<span class="nc" id="L16">        return new BitIbaImpl(longIba, firstLongOffsetInBits, lengthInBits);</span>
     }
 
     private static class BitIbaImpl extends AbstractBitIba {
@@ -20,26 +21,26 @@ public final class BitIbaFromLongIba {
         private final int firstLongOffsetInBits;
         private final BigInteger lengthInBits;
 
-<span class="nc" id="L23">        public BitIbaImpl(final LongIba longIba, final int firstLongOffsetInBits, final BigInteger lengthInBits) {</span>
-<span class="nc" id="L24">            Arguments.checkNotNull(longIba, &quot;longIba&quot;);</span>
-<span class="nc" id="L25">            Arguments.checkGreaterThanOrEqual(firstLongOffsetInBits, &quot;firstLongOffsetInBits&quot;, 0);</span>
-<span class="nc" id="L26">            Arguments.checkLessThanOrEqual(firstLongOffsetInBits, &quot;firstLongOffsetInBits&quot;, 63);</span>
-<span class="nc" id="L27">            Arguments.checkNotNull(lengthInBits, &quot;lengthInBits&quot;);</span>
-<span class="nc" id="L28">            Arguments.checkGreaterThanOrEqual(lengthInBits, &quot;lengthInBits&quot;, BigInteger.ZERO);</span>
+<span class="nc" id="L24">        public BitIbaImpl(final LongIba longIba, final int firstLongOffsetInBits, final BigInteger lengthInBits) {</span>
+<span class="nc" id="L25">            Arguments.checkNotNull(longIba, &quot;longIba&quot;);</span>
+<span class="nc" id="L26">            Arguments.checkGreaterThanOrEqual(firstLongOffsetInBits, &quot;firstLongOffsetInBits&quot;, 0);</span>
+<span class="nc" id="L27">            Arguments.checkLessThanOrEqual(firstLongOffsetInBits, &quot;firstLongOffsetInBits&quot;, 63);</span>
+<span class="nc" id="L28">            Arguments.checkNotNull(lengthInBits, &quot;lengthInBits&quot;);</span>
+<span class="nc" id="L29">            Arguments.checkGreaterThanOrEqual(lengthInBits, &quot;lengthInBits&quot;, BigInteger.ZERO);</span>
 
-<span class="nc" id="L30">            this.longIba = longIba;</span>
-<span class="nc" id="L31">            this.firstLongOffsetInBits = firstLongOffsetInBits;</span>
-<span class="nc" id="L32">            this.lengthInBits = lengthInBits;</span>
-<span class="nc" id="L33">        }</span>
+<span class="nc" id="L31">            this.longIba = longIba;</span>
+<span class="nc" id="L32">            this.firstLongOffsetInBits = firstLongOffsetInBits;</span>
+<span class="nc" id="L33">            this.lengthInBits = lengthInBits;</span>
+<span class="nc" id="L34">        }</span>
 
         @Override
         protected void closeImpl() throws IOException {
-<span class="nc" id="L37">            longIba.close();</span>
-<span class="nc" id="L38">        }</span>
+<span class="nc" id="L38">            longIba.close();</span>
+<span class="nc" id="L39">        }</span>
 
         @Override
         protected BigInteger lengthInBitsImpl() throws IOException {
-<span class="nc" id="L42">            return lengthInBits;</span>
+<span class="nc" id="L43">            return lengthInBits;</span>
         }
 
         @Override
@@ -49,20 +50,22 @@ public final class BitIbaFromLongIba {
                 final BigInteger ibaStartInBits,
                 final long lengthInBits)
                 throws IOException {
-<span class="nc" id="L52">            final BigInteger ibaStartInLongs = ibaStartInBits.divide(LONG_SIZE);</span>
-<span class="nc" id="L53">            final BigInteger ibaEndInLongs =</span>
-<span class="nc" id="L54">                    ibaStartInBits.add(BigInteger.valueOf(lengthInBits)).divide(LONG_SIZE);</span>
-<span class="nc" id="L55">            final int lengthInLongs = ibaEndInLongs</span>
-<span class="nc" id="L56">                    .subtract(ibaStartInLongs)</span>
-<span class="nc" id="L57">                    .add(BigInteger.ONE)</span>
-<span class="nc" id="L58">                    .min(BigInteger.valueOf(Integer.MAX_VALUE))</span>
-<span class="nc" id="L59">                    .intValue();</span>
-<span class="nc" id="L60">            final long[] tempArray = new long[lengthInLongs];</span>
+<span class="nc" id="L53">            final BigInteger ibaStartInLongs = ibaStartInBits.divide(LONG_SIZE);</span>
+<span class="nc" id="L54">            final int ibaStartOffsetInBits = ibaStartInBits.remainder(LONG_SIZE).intValueExact();</span>
+<span class="nc" id="L55">            final int sourceOffsetInBits = firstLongOffsetInBits + ibaStartOffsetInBits;</span>
 
-<span class="nc" id="L62">            longIba.get(tempArray, 0, ibaStartInLongs, lengthInLongs);</span>
+<span class="nc" id="L57">            final BigInteger requiredLengthInLongs = BigInteger.valueOf(sourceOffsetInBits)</span>
+<span class="nc" id="L58">                    .add(BigInteger.valueOf(lengthInBits))</span>
+<span class="nc" id="L59">                    .add(LONG_SIZE_MINUS_ONE)</span>
+<span class="nc" id="L60">                    .divide(LONG_SIZE);</span>
+<span class="nc" id="L61">            final int lengthInLongs = requiredLengthInLongs.intValueExact();</span>
 
-<span class="nc" id="L64">            BitIlaUtil.copy(array, arrayOffsetInBits, tempArray, firstLongOffsetInBits, lengthInBits);</span>
-<span class="nc" id="L65">        }</span>
+<span class="nc" id="L63">            final long[] tempArray = new long[lengthInLongs];</span>
+
+<span class="nc" id="L65">            longIba.get(tempArray, 0, ibaStartInLongs, lengthInLongs);</span>
+
+<span class="nc" id="L67">            BitIlaUtil.copy(array, arrayOffsetInBits, tempArray, sourceOffsetInBits, lengthInBits);</span>
+<span class="nc" id="L68">        }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

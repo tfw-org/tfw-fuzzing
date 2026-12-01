@@ -37,19 +37,21 @@ public final class BitIlaFromLongIla {
                 final long[] array, final long arrayOffsetInBits, final long ilaStartInBits, final long lengthInBits)
                 throws IOException {
 <span class="nc" id="L39">            final long ilaStartInLongs = ilaStartInBits / Long.SIZE;</span>
-<span class="nc" id="L40">            final long ilaEndInLongs = (ilaStartInBits + lengthInBits) / Long.SIZE;</span>
-<span class="nc" id="L41">            final int lengthInLongs = (int) (ilaEndInLongs - ilaStartInLongs) + 1;</span>
-<span class="nc" id="L42">            final long[] tempArray = new long[lengthInLongs];</span>
+<span class="nc" id="L40">            final int ilaStartOffsetInBits = (int) (ilaStartInBits % Long.SIZE);</span>
+<span class="nc" id="L41">            final int sourceOffsetInBits = firstLongOffsetInBits + ilaStartOffsetInBits;</span>
+<span class="nc" id="L42">            final long requiredLengthInLongs = (sourceOffsetInBits + lengthInBits + Long.SIZE - 1) / Long.SIZE;</span>
+<span class="nc" id="L43">            final int lengthInLongs = (int) requiredLengthInLongs;</span>
+<span class="nc" id="L44">            final long[] tempArray = new long[lengthInLongs];</span>
 
-<span class="nc" id="L44">            longIla.get(tempArray, 0, ilaStartInLongs, lengthInLongs);</span>
+<span class="nc" id="L46">            longIla.get(tempArray, 0, ilaStartInLongs, lengthInLongs);</span>
 
-<span class="nc" id="L46">            BitIlaUtil.copy(array, arrayOffsetInBits, tempArray, firstLongOffsetInBits, lengthInBits);</span>
-<span class="nc" id="L47">        }</span>
+<span class="nc" id="L48">            BitIlaUtil.copy(array, arrayOffsetInBits, tempArray, sourceOffsetInBits, lengthInBits);</span>
+<span class="nc" id="L49">        }</span>
 
         @Override
         public void closeImpl() throws IOException {
-<span class="nc" id="L51">            longIla.close();</span>
-<span class="nc" id="L52">        }</span>
+<span class="nc" id="L53">            longIla.close();</span>
+<span class="nc" id="L54">        }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>
