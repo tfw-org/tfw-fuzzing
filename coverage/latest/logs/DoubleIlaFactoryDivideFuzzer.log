@@ -2,32 +2,32 @@ OpenJDK 64-Bit Server VM warning: Option CriticalJNINatives was deprecated in ve
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 INFO: using inputs from: /github/workspace/build-out/dummy_corpus_dir_for_DoubleIlaFactoryDivideFuzzer
 INFO: using inputs from: /github/workspace/cifuzz-corpus/DoubleIlaFactoryDivideFuzzer
-INFO: found LLVMFuzzerCustomMutator (0x7fa48eabeab0). Disabling -len_control by default.
+INFO: found LLVMFuzzerCustomMutator (0x7f8fa51d0ab0). Disabling -len_control by default.
 INFO: libFuzzer ignores flags that start with '--'
 INFO: Running with entropic power schedule (0xFF, 100).
-INFO: Seed: 200201630
+INFO: Seed: 2618935922
 MERGE-OUTER: 130 files, 0 in the initial corpus, 0 processed earlier
 MERGE-OUTER: attempt 1
 OpenJDK 64-Bit Server VM warning: Option CriticalJNINatives was deprecated in version 16.0 and will likely be removed in a future release.
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 INFO: using inputs from: /github/workspace/build-out/dummy_corpus_dir_for_DoubleIlaFactoryDivideFuzzer
 INFO: using inputs from: /github/workspace/cifuzz-corpus/DoubleIlaFactoryDivideFuzzer
-INFO: found LLVMFuzzerCustomMutator (0x7f9cfe470ab0). Disabling -len_control by default.
+INFO: found LLVMFuzzerCustomMutator (0x7f7b5c970ab0). Disabling -len_control by default.
 INFO: libFuzzer ignores flags that start with '--'
 INFO: Running with entropic power schedule (0xFF, 100).
-INFO: Seed: 1561414553
+INFO: Seed: 384213973
 INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 1048576 bytes
-MERGE-INNER: using the control file '/tmp/libFuzzerTemp.Merge5938.txt'
+MERGE-INNER: using the control file '/tmp/libFuzzerTemp.Merge5840.txt'
 MERGE-INNER: 130 total files; 0 processed earlier; will process 130 files now
-#1	pulse  exec/s: 0 rss: 104Mb
-#2	pulse  exec/s: 0 rss: 104Mb
-#4	pulse  exec/s: 0 rss: 104Mb
-#8	pulse  exec/s: 0 rss: 104Mb
-#16	pulse  exec/s: 0 rss: 104Mb
-#32	pulse  exec/s: 0 rss: 104Mb
-#64	pulse  exec/s: 0 rss: 104Mb
-#128	pulse  exec/s: 0 rss: 106Mb
-#130	DONE   exec/s: 0 rss: 106Mb
+#1	pulse  exec/s: 0 rss: 96Mb
+#2	pulse  exec/s: 0 rss: 96Mb
+#4	pulse  exec/s: 0 rss: 96Mb
+#8	pulse  exec/s: 0 rss: 96Mb
+#16	pulse  exec/s: 0 rss: 97Mb
+#32	pulse  exec/s: 0 rss: 97Mb
+#64	pulse  exec/s: 0 rss: 101Mb
+#128	pulse  exec/s: 0 rss: 107Mb
+#130	DONE   exec/s: 0 rss: 107Mb
 MERGE-OUTER: successful in 1 attempt(s)
 MERGE-OUTER: the control file has 16799 bytes
 MERGE-OUTER: consumed 0Mb (85Mb rss) to parse the control file
