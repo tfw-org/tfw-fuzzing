@@ -28,19 +28,29 @@ public final class BitIbaFromLongIba {
 <span class="nc" id="L28">            Arguments.checkNotNull(lengthInBits, &quot;lengthInBits&quot;);</span>
 <span class="nc" id="L29">            Arguments.checkGreaterThanOrEqual(lengthInBits, &quot;lengthInBits&quot;, BigInteger.ZERO);</span>
 
-<span class="nc" id="L31">            this.longIba = longIba;</span>
-<span class="nc" id="L32">            this.firstLongOffsetInBits = firstLongOffsetInBits;</span>
-<span class="nc" id="L33">            this.lengthInBits = lengthInBits;</span>
-<span class="nc" id="L34">        }</span>
+<span class="nc" id="L31">            final BigInteger requiredLongCount = requiredLengthInLongs(firstLongOffsetInBits, lengthInBits);</span>
+
+<span class="nc bnc" id="L33" title="All 2 branches missed.">            if (requiredLongCount.signum() &gt; 0) {</span>
+                try {
+<span class="nc" id="L35">                    Arguments.checkLessThanOrEqual(requiredLongCount, &quot;requiredLongCount&quot;, longIba.length());</span>
+<span class="nc" id="L36">                } catch (final IOException exception) {</span>
+<span class="nc" id="L37">                    throw new IllegalArgumentException(&quot;Could not get longIba length!&quot;, exception);</span>
+<span class="nc" id="L38">                }</span>
+            }
+
+<span class="nc" id="L41">            this.longIba = longIba;</span>
+<span class="nc" id="L42">            this.firstLongOffsetInBits = firstLongOffsetInBits;</span>
+<span class="nc" id="L43">            this.lengthInBits = lengthInBits;</span>
+<span class="nc" id="L44">        }</span>
 
         @Override
         protected void closeImpl() throws IOException {
-<span class="nc" id="L38">            longIba.close();</span>
-<span class="nc" id="L39">        }</span>
+<span class="nc" id="L48">            longIba.close();</span>
+<span class="nc" id="L49">        }</span>
 
         @Override
         protected BigInteger lengthInBitsImpl() throws IOException {
-<span class="nc" id="L43">            return lengthInBits;</span>
+<span class="nc" id="L53">            return lengthInBits;</span>
         }
 
         @Override
@@ -50,22 +60,35 @@ public final class BitIbaFromLongIba {
                 final BigInteger ibaStartInBits,
                 final long lengthInBits)
                 throws IOException {
-<span class="nc" id="L53">            final BigInteger ibaStartInLongs = ibaStartInBits.divide(LONG_SIZE);</span>
-<span class="nc" id="L54">            final int ibaStartOffsetInBits = ibaStartInBits.remainder(LONG_SIZE).intValueExact();</span>
-<span class="nc" id="L55">            final int sourceOffsetInBits = firstLongOffsetInBits + ibaStartOffsetInBits;</span>
+<span class="nc" id="L63">            final BigInteger ibaStartInLongs = ibaStartInBits.divide(LONG_SIZE);</span>
+<span class="nc" id="L64">            final int ibaStartOffsetInBits = ibaStartInBits.remainder(LONG_SIZE).intValueExact();</span>
+<span class="nc" id="L65">            final int sourceOffsetInBits = firstLongOffsetInBits + ibaStartOffsetInBits;</span>
 
-<span class="nc" id="L57">            final BigInteger requiredLengthInLongs = BigInteger.valueOf(sourceOffsetInBits)</span>
-<span class="nc" id="L58">                    .add(BigInteger.valueOf(lengthInBits))</span>
-<span class="nc" id="L59">                    .add(LONG_SIZE_MINUS_ONE)</span>
-<span class="nc" id="L60">                    .divide(LONG_SIZE);</span>
-<span class="nc" id="L61">            final int lengthInLongs = requiredLengthInLongs.intValueExact();</span>
+<span class="nc" id="L67">            final BigInteger requiredLengthInLongs = BigInteger.valueOf(sourceOffsetInBits)</span>
+<span class="nc" id="L68">                    .add(BigInteger.valueOf(lengthInBits))</span>
+<span class="nc" id="L69">                    .add(LONG_SIZE_MINUS_ONE)</span>
+<span class="nc" id="L70">                    .divide(LONG_SIZE);</span>
+<span class="nc" id="L71">            final int lengthInLongs = requiredLengthInLongs.intValueExact();</span>
 
-<span class="nc" id="L63">            final long[] tempArray = new long[lengthInLongs];</span>
+<span class="nc" id="L73">            final long[] tempArray = new long[lengthInLongs];</span>
 
-<span class="nc" id="L65">            longIba.get(tempArray, 0, ibaStartInLongs, lengthInLongs);</span>
+<span class="nc" id="L75">            longIba.get(tempArray, 0, ibaStartInLongs, lengthInLongs);</span>
 
-<span class="nc" id="L67">            BitIlaUtil.copy(array, arrayOffsetInBits, tempArray, sourceOffsetInBits, lengthInBits);</span>
-<span class="nc" id="L68">        }</span>
+<span class="nc" id="L77">            BitIlaUtil.copy(array, arrayOffsetInBits, tempArray, sourceOffsetInBits, lengthInBits);</span>
+<span class="nc" id="L78">        }</span>
+
+        private static BigInteger requiredLengthInLongs(final int offsetInBits, final BigInteger lengthInBits) {
+<span class="nc bnc" id="L81" title="All 2 branches missed.">            if (lengthInBits.signum() == 0) {</span>
+<span class="nc" id="L82">                return BigInteger.ZERO;</span>
+            }
+
+<span class="nc" id="L85">            return lengthInBits</span>
+<span class="nc" id="L86">                    .divide(LONG_SIZE)</span>
+<span class="nc" id="L87">                    .add(BigInteger.valueOf(offsetInBits)</span>
+<span class="nc" id="L88">                            .add(lengthInBits.remainder(LONG_SIZE))</span>
+<span class="nc" id="L89">                            .add(LONG_SIZE_MINUS_ONE)</span>
+<span class="nc" id="L90">                            .divide(LONG_SIZE));</span>
+        }
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>
