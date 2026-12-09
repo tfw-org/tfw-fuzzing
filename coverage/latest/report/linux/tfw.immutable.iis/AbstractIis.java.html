@@ -3,10 +3,11 @@
 import java.io.IOException;
 import java.math.BigInteger;
 import tfw.check.Argument;
+import tfw.check.ClosedManager;
 
-<span class="nc" id="L7">public abstract class AbstractIis {</span>
-<span class="nc" id="L8">    private static final BigInteger NEGATIVE_ONE = BigInteger.valueOf(-1);</span>
-<span class="nc" id="L9">    private static final BigInteger ZERO = BigInteger.valueOf(0);</span>
+<span class="nc" id="L8">public abstract class AbstractIis {</span>
+<span class="nc" id="L9">    private static final BigInteger NEGATIVE_ONE = BigInteger.valueOf(-1);</span>
+<span class="nc" id="L10">    private static final BigInteger ZERO = BigInteger.valueOf(0);</span>
 
     /**
      * This method replaces the actual close method.
@@ -24,40 +25,38 @@ import tfw.check.Argument;
      */
     protected abstract long skipImpl(long n) throws IOException;
 
-<span class="nc" id="L27">    protected boolean closed = false;</span>
+<span class="nc" id="L28">    private final ClosedManager closedManager = new ClosedManager();</span>
 
     public final void close() throws IOException {
-<span class="nc bnc" id="L30" title="All 2 branches missed.">        if (!closed) {</span>
-<span class="nc" id="L31">            closed = true;</span>
-
-<span class="nc" id="L33">            closeImpl();</span>
+<span class="nc bnc" id="L31" title="All 2 branches missed.">        if (closedManager.close()) {</span>
+<span class="nc" id="L32">            closeImpl();</span>
         }
-<span class="nc" id="L35">    }</span>
+<span class="nc" id="L34">    }</span>
 
     protected final BigInteger readCheck(final Object array, final int offset, final int length) {
-<span class="nc" id="L38">        Argument.assertNotNull(array, &quot;array&quot;);</span>
-<span class="nc" id="L39">        Argument.assertNotLessThan(offset, 0, &quot;offset&quot;);</span>
-<span class="nc" id="L40">        Argument.assertNotLessThan(length, 0, &quot;length&quot;);</span>
+<span class="nc" id="L37">        Argument.assertNotNull(array, &quot;array&quot;);</span>
+<span class="nc" id="L38">        Argument.assertNotLessThan(offset, 0, &quot;offset&quot;);</span>
+<span class="nc" id="L39">        Argument.assertNotLessThan(length, 0, &quot;length&quot;);</span>
 
-<span class="nc bnc" id="L42" title="All 2 branches missed.">        if (closed) {</span>
-<span class="nc" id="L43">            return NEGATIVE_ONE;</span>
+<span class="nc bnc" id="L41" title="All 2 branches missed.">        if (closedManager.isClosed()) {</span>
+<span class="nc" id="L42">            return NEGATIVE_ONE;</span>
         }
-<span class="nc bnc" id="L45" title="All 2 branches missed.">        if (length == 0) {</span>
-<span class="nc" id="L46">            return ZERO;</span>
+<span class="nc bnc" id="L44" title="All 2 branches missed.">        if (length == 0) {</span>
+<span class="nc" id="L45">            return ZERO;</span>
         }
 
-<span class="nc" id="L49">        return null;</span>
+<span class="nc" id="L48">        return null;</span>
     }
 
     public final long skip(final long n) throws IOException {
-<span class="nc bnc" id="L53" title="All 2 branches missed.">        if (closed) {</span>
-<span class="nc" id="L54">            return -1;</span>
+<span class="nc bnc" id="L52" title="All 2 branches missed.">        if (closedManager.isClosed()) {</span>
+<span class="nc" id="L53">            return -1;</span>
         }
-<span class="nc bnc" id="L56" title="All 2 branches missed.">        if (n &lt; 1) {</span>
-<span class="nc" id="L57">            return 0;</span>
+<span class="nc bnc" id="L55" title="All 2 branches missed.">        if (n &lt; 1) {</span>
+<span class="nc" id="L56">            return 0;</span>
         }
 
-<span class="nc" id="L60">        return skipImpl(n);</span>
+<span class="nc" id="L59">        return skipImpl(n);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

@@ -2,22 +2,22 @@ OpenJDK 64-Bit Server VM warning: Option CriticalJNINatives was deprecated in ve
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 INFO: using inputs from: /github/workspace/build-out/dummy_corpus_dir_for_DoubleIlaFactoryFromArrayFuzzer
 INFO: using inputs from: /github/workspace/cifuzz-corpus/DoubleIlaFactoryFromArrayFuzzer
-INFO: found LLVMFuzzerCustomMutator (0x7f42390dfab0). Disabling -len_control by default.
+INFO: found LLVMFuzzerCustomMutator (0x7fcbd0d5eab0). Disabling -len_control by default.
 INFO: libFuzzer ignores flags that start with '--'
 INFO: Running with entropic power schedule (0xFF, 100).
-INFO: Seed: 519114612
+INFO: Seed: 490513687
 MERGE-OUTER: 92 files, 0 in the initial corpus, 0 processed earlier
 MERGE-OUTER: attempt 1
 OpenJDK 64-Bit Server VM warning: Option CriticalJNINatives was deprecated in version 16.0 and will likely be removed in a future release.
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 INFO: using inputs from: /github/workspace/build-out/dummy_corpus_dir_for_DoubleIlaFactoryFromArrayFuzzer
 INFO: using inputs from: /github/workspace/cifuzz-corpus/DoubleIlaFactoryFromArrayFuzzer
-INFO: found LLVMFuzzerCustomMutator (0x7f5fccb70ab0). Disabling -len_control by default.
+INFO: found LLVMFuzzerCustomMutator (0x7f69a08ffab0). Disabling -len_control by default.
 INFO: libFuzzer ignores flags that start with '--'
 INFO: Running with entropic power schedule (0xFF, 100).
-INFO: Seed: 1297981578
+INFO: Seed: 867437884
 INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 1048576 bytes
-MERGE-INNER: using the control file '/tmp/libFuzzerTemp.Merge5167.txt'
+MERGE-INNER: using the control file '/tmp/libFuzzerTemp.Merge5367.txt'
 MERGE-INNER: 92 total files; 0 processed earlier; will process 92 files now
 #1	pulse  exec/s: 0 rss: 97Mb
 #2	pulse  exec/s: 0 rss: 97Mb

@@ -2,12 +2,13 @@
 
 import java.io.IOException;
 import tfw.check.Argument;
+import tfw.check.ClosedManager;
 
 /**
  * This class is an optional abstract class that implements BitIis and provides
  * some common parameter validation.
  */
-<span class="nc" id="L10">public abstract class AbstractBitIis implements BitIis {</span>
+<span class="nc" id="L11">public abstract class AbstractBitIis implements BitIis {</span>
     /**
      * This method replaces the actual close method.
      *
@@ -35,46 +36,44 @@ import tfw.check.Argument;
      */
     protected abstract long skipImpl(long n) throws IOException;
 
-<span class="nc" id="L38">    private boolean closed = false;</span>
+<span class="nc" id="L39">    private final ClosedManager closedManager = new ClosedManager();</span>
 
     @Override
-    public void close() throws IOException {
-<span class="nc bnc" id="L42" title="All 2 branches missed.">        if (!closed) {</span>
-<span class="nc" id="L43">            closed = true;</span>
-
-<span class="nc" id="L45">            closeImpl();</span>
+    public final void close() throws IOException {
+<span class="nc bnc" id="L43" title="All 2 branches missed.">        if (closedManager.close()) {</span>
+<span class="nc" id="L44">            closeImpl();</span>
         }
-<span class="nc" id="L47">    }</span>
+<span class="nc" id="L46">    }</span>
 
     @Override
     public final long read(final long[] array, final long arrayOffsetInBits, final long lengthInBits)
             throws IOException {
-<span class="nc" id="L52">        Argument.assertNotNull(array, &quot;array&quot;);</span>
-<span class="nc" id="L53">        Argument.assertNotLessThan(arrayOffsetInBits, 0, &quot;arrayOffsetInBits&quot;);</span>
-<span class="nc" id="L54">        Argument.assertLessThan(arrayOffsetInBits, MAX_BITS_IN_ARRAY, &quot;arrayOffsetInBits&quot;, &quot;BitIis.MAX_BITS_IN_ARRAY&quot;);</span>
-<span class="nc" id="L55">        Argument.assertNotLessThan(lengthInBits, 0, &quot;lengthInBits&quot;);</span>
-<span class="nc" id="L56">        Argument.assertLessThan(lengthInBits, MAX_BITS_IN_ARRAY, &quot;lengthInBits&quot;, &quot;BitsIis.MAX_BITS_IN_ARRAY&quot;);</span>
+<span class="nc" id="L51">        Argument.assertNotNull(array, &quot;array&quot;);</span>
+<span class="nc" id="L52">        Argument.assertNotLessThan(arrayOffsetInBits, 0, &quot;arrayOffsetInBits&quot;);</span>
+<span class="nc" id="L53">        Argument.assertLessThan(arrayOffsetInBits, MAX_BITS_IN_ARRAY, &quot;arrayOffsetInBits&quot;, &quot;BitIis.MAX_BITS_IN_ARRAY&quot;);</span>
+<span class="nc" id="L54">        Argument.assertNotLessThan(lengthInBits, 0, &quot;lengthInBits&quot;);</span>
+<span class="nc" id="L55">        Argument.assertLessThan(lengthInBits, MAX_BITS_IN_ARRAY, &quot;lengthInBits&quot;, &quot;BitsIis.MAX_BITS_IN_ARRAY&quot;);</span>
 
-<span class="nc bnc" id="L58" title="All 2 branches missed.">        if (closed) {</span>
-<span class="nc" id="L59">            return -1;</span>
+<span class="nc bnc" id="L57" title="All 2 branches missed.">        if (closedManager.isClosed()) {</span>
+<span class="nc" id="L58">            return -1;</span>
         }
-<span class="nc bnc" id="L61" title="All 2 branches missed.">        if (lengthInBits == 0) {</span>
-<span class="nc" id="L62">            return 0;</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        if (lengthInBits == 0) {</span>
+<span class="nc" id="L61">            return 0;</span>
         }
 
-<span class="nc" id="L65">        return readImpl(array, arrayOffsetInBits, lengthInBits);</span>
+<span class="nc" id="L64">        return readImpl(array, arrayOffsetInBits, lengthInBits);</span>
     }
 
     @Override
     public final long skip(final long numberOfBIts) throws IOException {
-<span class="nc bnc" id="L70" title="All 2 branches missed.">        if (closed) {</span>
-<span class="nc" id="L71">            return -1;</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">        if (closedManager.isClosed()) {</span>
+<span class="nc" id="L70">            return -1;</span>
         }
-<span class="nc bnc" id="L73" title="All 2 branches missed.">        if (numberOfBIts &lt; 1) {</span>
-<span class="nc" id="L74">            return 0;</span>
+<span class="nc bnc" id="L72" title="All 2 branches missed.">        if (numberOfBIts &lt; 1) {</span>
+<span class="nc" id="L73">            return 0;</span>
         }
 
-<span class="nc" id="L77">        return skipImpl(numberOfBIts);</span>
+<span class="nc" id="L76">        return skipImpl(numberOfBIts);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

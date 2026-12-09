@@ -3,6 +3,7 @@
 import java.io.Closeable;
 import java.io.IOException;
 import tfw.check.Argument;
+import tfw.check.ClosedManager;
 import tfw.immutable.ila.ImmutableLongArray;
 
 /**
@@ -36,8 +37,8 @@ public final class IisFromIla&lt;I extends ImmutableLongArray, A&gt; implements 
     private final I ila;
     private final IlaReader&lt;I, A&gt; ilaReader;
 
-<span class="nc" id="L39">    private long index = 0;</span>
-<span class="nc" id="L40">    private boolean closed = false;</span>
+<span class="nc" id="L40">    private long index = 0;</span>
+<span class="nc" id="L41">    private final ClosedManager closedManager = new ClosedManager();</span>
 
     /**
      * Creates an IIS implementation backed by the supplied ILA.
@@ -45,13 +46,13 @@ public final class IisFromIla&lt;I extends ImmutableLongArray, A&gt; implements 
      * @param ila the ILA providing the elements.
      * @param ilaReader the type-specific reader.
      */
-<span class="nc" id="L48">    public IisFromIla(final I ila, final IlaReader&lt;I, A&gt; ilaReader) {</span>
-<span class="nc" id="L49">        Argument.assertNotNull(ila, &quot;ila&quot;);</span>
-<span class="nc" id="L50">        Argument.assertNotNull(ilaReader, &quot;ilaReader&quot;);</span>
+<span class="nc" id="L49">    public IisFromIla(final I ila, final IlaReader&lt;I, A&gt; ilaReader) {</span>
+<span class="nc" id="L50">        Argument.assertNotNull(ila, &quot;ila&quot;);</span>
+<span class="nc" id="L51">        Argument.assertNotNull(ilaReader, &quot;ilaReader&quot;);</span>
 
-<span class="nc" id="L52">        this.ila = ila;</span>
-<span class="nc" id="L53">        this.ilaReader = ilaReader;</span>
-<span class="nc" id="L54">    }</span>
+<span class="nc" id="L53">        this.ila = ila;</span>
+<span class="nc" id="L54">        this.ilaReader = ilaReader;</span>
+<span class="nc" id="L55">    }</span>
 
     /**
      * Closes this IIS implementation and its underlying ILA.
@@ -60,8 +61,7 @@ public final class IisFromIla&lt;I extends ImmutableLongArray, A&gt; implements 
      */
     @Override
     public void close() throws IOException {
-<span class="nc bnc" id="L63" title="All 2 branches missed.">        if (!closed) {</span>
-<span class="nc" id="L64">            closed = true;</span>
+<span class="nc bnc" id="L64" title="All 2 branches missed.">        if (closedManager.close()) {</span>
 <span class="nc" id="L65">            ila.close();</span>
         }
 <span class="nc" id="L67">    }</span>
@@ -80,7 +80,7 @@ public final class IisFromIla&lt;I extends ImmutableLongArray, A&gt; implements 
 <span class="nc" id="L80">        Argument.assertNotLessThan(offset, 0, &quot;offset&quot;);</span>
 <span class="nc" id="L81">        Argument.assertNotLessThan(length, 0, &quot;length&quot;);</span>
 
-<span class="nc bnc" id="L83" title="All 2 branches missed.">        if (closed) {</span>
+<span class="nc bnc" id="L83" title="All 2 branches missed.">        if (closedManager.isClosed()) {</span>
 <span class="nc" id="L84">            return -1;</span>
         }
 <span class="nc bnc" id="L86" title="All 2 branches missed.">        if (length == 0) {</span>
@@ -110,7 +110,7 @@ public final class IisFromIla&lt;I extends ImmutableLongArray, A&gt; implements 
      * @throws IOException if an I/O error occurs.
      */
     public long skip(final long n) throws IOException {
-<span class="nc bnc" id="L113" title="All 2 branches missed.">        if (closed) {</span>
+<span class="nc bnc" id="L113" title="All 2 branches missed.">        if (closedManager.isClosed()) {</span>
 <span class="nc" id="L114">            return -1;</span>
         }
 <span class="nc bnc" id="L116" title="All 2 branches missed.">        if (n &lt; 1) {</span>

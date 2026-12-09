@@ -30,7 +30,7 @@ public abstract class AbstractIla implements ImmutableLongArray {
 <span class="fc" id="L30">        ImmutableLongArrayUtil.boundsCheck(length(), arrayLength, offset, start, length);</span>
 <span class="fc" id="L31">    }</span>
 
-    protected void checkClosed() {
+    protected final void checkClosed() {
 <span class="fc" id="L34">        closedManager.checkClosed();</span>
 <span class="fc" id="L35">    }</span>
 }
