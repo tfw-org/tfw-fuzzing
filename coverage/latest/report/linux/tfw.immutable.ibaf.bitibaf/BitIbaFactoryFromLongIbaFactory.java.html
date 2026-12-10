@@ -7,7 +7,7 @@ import tfw.immutable.iba.bitiba.BitIbaFromLongIba;
 import tfw.immutable.iba.longiba.LongIba;
 import tfw.immutable.ibaf.longibaf.LongIbaFactory;
 
-public class BitIbaFactoryFromLongIbaFactory {
+public final class BitIbaFactoryFromLongIbaFactory {
     private BitIbaFactoryFromLongIbaFactory() {}
 
     public static BitIbaFactory create(
@@ -19,16 +19,19 @@ public class BitIbaFactoryFromLongIbaFactory {
 
             try {
 <span class="nc" id="L21">                return BitIbaFromLongIba.create(longIba, firstLongOffsetInBits, lengthInBits);</span>
-<span class="nc" id="L22">            } catch (final RuntimeException exception) {</span>
+<span class="nc" id="L22">            } catch (final IOException | RuntimeException exception) {</span>
 <span class="nc bnc" id="L23" title="All 2 branches missed.">                if (longIba != null) {</span>
                     try {
 <span class="nc" id="L25">                        longIba.close();</span>
 <span class="nc" id="L26">                    } catch (final IOException | RuntimeException closeException) {</span>
-<span class="nc" id="L27">                        exception.addSuppressed(closeException);</span>
-<span class="nc" id="L28">                    }</span>
+                        // Identity comparison is required because Throwable.addSuppressed() forbids self-suppression.
+<span class="nc bnc" id="L28" title="All 2 branches missed.">                        if (closeException != exception) {</span>
+<span class="nc" id="L29">                            exception.addSuppressed(closeException);</span>
+                        }
+<span class="nc" id="L31">                    }</span>
                 }
 
-<span class="nc" id="L31">                throw exception;</span>
+<span class="nc" id="L34">                throw exception;</span>
             }
         };
     }

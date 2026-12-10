@@ -16,7 +16,7 @@ public final class BitIisFromBitIla {
 
 <span class="nc" id="L17">        private long index = 0;</span>
 
-<span class="nc" id="L19">        public BitIisImpl(final BitIla ila) {</span>
+<span class="nc" id="L19">        private BitIisImpl(final BitIla ila) {</span>
 <span class="nc" id="L20">            Argument.assertNotNull(ila, &quot;ila&quot;);</span>
 
 <span class="nc" id="L22">            this.ila = ila;</span>
@@ -33,9 +33,9 @@ public final class BitIisFromBitIla {
 <span class="nc" id="L33">                return -1;</span>
             }
 
-<span class="nc" id="L36">            final int elementsToGet = (int) Math.min(ila.lengthInBits() - index, lengthInBits);</span>
+<span class="nc" id="L36">            final long elementsToGet = Math.min(ila.lengthInBits() - index, lengthInBits);</span>
 
-<span class="nc" id="L38">            ila.get(array, (int) offsetInBits, index, elementsToGet);</span>
+<span class="nc" id="L38">            ila.get(array, offsetInBits, index, elementsToGet);</span>
 
 <span class="nc" id="L40">            index += elementsToGet;</span>
 

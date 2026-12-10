@@ -14,7 +14,7 @@ public final class IntIisFromIntIla {
     private static class IntIisImpl extends AbstractIntIis {
         private final IisFromIla&lt;IntIla, int[]&gt; iisFromIla;
 
-<span class="nc" id="L17">        public IntIisImpl(final IntIla ila) {</span>
+<span class="nc" id="L17">        private IntIisImpl(final IntIla ila) {</span>
 <span class="nc" id="L18">            iisFromIla = new IisFromIla&lt;&gt;(ila, IntIla::get);</span>
 <span class="nc" id="L19">        }</span>
 

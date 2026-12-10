@@ -14,7 +14,7 @@ public final class ShortIisFromShortIla {
     private static class ShortIisImpl extends AbstractShortIis {
         private final IisFromIla&lt;ShortIla, short[]&gt; iisFromIla;
 
-<span class="nc" id="L17">        public ShortIisImpl(final ShortIla ila) {</span>
+<span class="nc" id="L17">        private ShortIisImpl(final ShortIla ila) {</span>
 <span class="nc" id="L18">            iisFromIla = new IisFromIla&lt;&gt;(ila, ShortIla::get);</span>
 <span class="nc" id="L19">        }</span>
 

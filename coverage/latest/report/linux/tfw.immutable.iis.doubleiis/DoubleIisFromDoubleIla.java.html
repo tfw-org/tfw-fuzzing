@@ -14,7 +14,7 @@ public final class DoubleIisFromDoubleIla {
     private static class DoubleIisImpl extends AbstractDoubleIis {
         private final IisFromIla&lt;DoubleIla, double[]&gt; iisFromIla;
 
-<span class="nc" id="L17">        public DoubleIisImpl(final DoubleIla ila) {</span>
+<span class="nc" id="L17">        private DoubleIisImpl(final DoubleIla ila) {</span>
 <span class="nc" id="L18">            iisFromIla = new IisFromIla&lt;&gt;(ila, DoubleIla::get);</span>
 <span class="nc" id="L19">        }</span>
 

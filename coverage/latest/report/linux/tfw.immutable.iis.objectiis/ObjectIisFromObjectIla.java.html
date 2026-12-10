@@ -14,7 +14,7 @@ public final class ObjectIisFromObjectIla {
     private static class ObjectIisImpl&lt;T&gt; extends AbstractObjectIis&lt;T&gt; {
         private final IisFromIla&lt;ObjectIla&lt;T&gt;, T[]&gt; iisFromIla;
 
-<span class="nc" id="L17">        public ObjectIisImpl(final ObjectIla&lt;T&gt; ila) {</span>
+<span class="nc" id="L17">        private ObjectIisImpl(final ObjectIla&lt;T&gt; ila) {</span>
 <span class="nc" id="L18">            iisFromIla = new IisFromIla&lt;&gt;(ila, ObjectIla&lt;T&gt;::get);</span>
 <span class="nc" id="L19">        }</span>
 

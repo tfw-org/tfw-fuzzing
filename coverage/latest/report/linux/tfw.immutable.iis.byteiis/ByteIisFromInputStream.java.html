@@ -14,7 +14,7 @@ public final class ByteIisFromInputStream {
     private static class ByteIisImpl extends AbstractByteIis {
         private final InputStream inputStream;
 
-<span class="nc" id="L17">        public ByteIisImpl(final InputStream inputStream) {</span>
+<span class="nc" id="L17">        private ByteIisImpl(final InputStream inputStream) {</span>
 <span class="nc" id="L18">            Argument.assertNotNull(inputStream, &quot;inputStream&quot;);</span>
 
 <span class="nc" id="L20">            this.inputStream = inputStream;</span>
