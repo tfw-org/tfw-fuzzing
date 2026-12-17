@@ -16,15 +16,15 @@ public class ImmutableBigIntegerArrayUtil {
 
     public static void validateGetParameters(
             int arrayLength, int arrayOffset, BigInteger ibaStart, BigInteger ibaLength, int length) {
-<span class="nc" id="L19">        Arguments.checkGreaterThanOrEqual(arrayLength, ARRAY_LENGTH, 0);</span>
-<span class="nc" id="L20">        Arguments.checkGreaterThanOrEqual(arrayOffset, ARRAY_OFFSET, 0);</span>
-<span class="nc" id="L21">        Arguments.checkGreaterThanOrEqual(length, LENGTH, 0);</span>
-<span class="nc" id="L22">        Arguments.checkNotNull(ibaLength, &quot;ibaLength&quot;);</span>
-<span class="nc" id="L23">        Arguments.checkGreaterThanOrEqual(ibaStart, &quot;ibaStart&quot;, BigInteger.ZERO);</span>
-<span class="nc" id="L24">        Arguments.checkLessThanOrEqual(length, LENGTH, arrayLength - arrayOffset, &quot;arrayLength-arrayOffset&quot;);</span>
-<span class="nc" id="L25">        Arguments.checkLessThanOrEqual(</span>
-<span class="nc" id="L26">                BigInteger.valueOf(length), LENGTH, ibaLength.subtract(ibaStart), &quot;ibaLength-ibaStart&quot;);</span>
-<span class="nc" id="L27">    }</span>
+<span class="fc" id="L19">        Arguments.checkGreaterThanOrEqual(arrayLength, ARRAY_LENGTH, 0);</span>
+<span class="fc" id="L20">        Arguments.checkGreaterThanOrEqual(arrayOffset, ARRAY_OFFSET, 0);</span>
+<span class="fc" id="L21">        Arguments.checkGreaterThanOrEqual(length, LENGTH, 0);</span>
+<span class="fc" id="L22">        Arguments.checkNotNull(ibaLength, &quot;ibaLength&quot;);</span>
+<span class="fc" id="L23">        Arguments.checkGreaterThanOrEqual(ibaStart, &quot;ibaStart&quot;, BigInteger.ZERO);</span>
+<span class="fc" id="L24">        Arguments.checkLessThanOrEqual(length, LENGTH, arrayLength - arrayOffset, &quot;arrayLength-arrayOffset&quot;);</span>
+<span class="fc" id="L25">        Arguments.checkLessThanOrEqual(</span>
+<span class="fc" id="L26">                BigInteger.valueOf(length), LENGTH, ibaLength.subtract(ibaStart), &quot;ibaLength-ibaStart&quot;);</span>
+<span class="fc" id="L27">    }</span>
 
     public static void validateGetParameters(
             int arrayLength,

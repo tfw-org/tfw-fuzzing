@@ -4,29 +4,29 @@ import java.io.IOException;
 import java.math.BigInteger;
 import tfw.check.ClosedManager;
 
-<span class="nc" id="L7">public abstract class AbstractIba implements ImmutableBigIntegerArray {</span>
+<span class="fc" id="L7">public abstract class AbstractIba implements ImmutableBigIntegerArray {</span>
     protected abstract void closeImpl() throws IOException;
 
     protected abstract BigInteger lengthImpl() throws IOException;
 
-<span class="nc" id="L12">    private final ClosedManager closedManager = new ClosedManager();</span>
+<span class="fc" id="L12">    private final ClosedManager closedManager = new ClosedManager();</span>
 
     @Override
     public final void close() throws IOException {
-<span class="nc bnc" id="L16" title="All 2 branches missed.">        if (closedManager.close()) {</span>
-<span class="nc" id="L17">            closeImpl();</span>
+<span class="fc bfc" id="L16" title="All 2 branches covered.">        if (closedManager.close()) {</span>
+<span class="fc" id="L17">            closeImpl();</span>
         }
-<span class="nc" id="L19">    }</span>
+<span class="fc" id="L19">    }</span>
 
     @Override
     public final BigInteger length() throws IOException {
-<span class="nc" id="L23">        checkClosed();</span>
+<span class="fc" id="L23">        checkClosed();</span>
 
-<span class="nc" id="L25">        return lengthImpl();</span>
+<span class="fc" id="L25">        return lengthImpl();</span>
     }
 
     protected final void checkClosed() {
-<span class="nc" id="L29">        closedManager.checkClosed();</span>
-<span class="nc" id="L30">    }</span>
+<span class="fc" id="L29">        closedManager.checkClosed();</span>
+<span class="fc" id="L30">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

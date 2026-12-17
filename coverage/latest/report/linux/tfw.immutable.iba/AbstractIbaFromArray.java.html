@@ -5,18 +5,18 @@ import java.math.BigInteger;
 public abstract class AbstractIbaFromArray extends AbstractIba {
     protected final BigInteger arrayLength;
 
-<span class="nc" id="L8">    protected AbstractIbaFromArray(BigInteger arrayLength) {</span>
-<span class="nc" id="L9">        this.arrayLength = arrayLength;</span>
-<span class="nc" id="L10">    }</span>
+<span class="fc" id="L8">    protected AbstractIbaFromArray(BigInteger arrayLength) {</span>
+<span class="fc" id="L9">        this.arrayLength = arrayLength;</span>
+<span class="fc" id="L10">    }</span>
 
     @Override
     protected void closeImpl() {
         // Nothing to do.
-<span class="nc" id="L15">    }</span>
+<span class="fc" id="L15">    }</span>
 
     @Override
     protected BigInteger lengthImpl() {
-<span class="nc" id="L19">        return arrayLength;</span>
+<span class="fc" id="L19">        return arrayLength;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>
