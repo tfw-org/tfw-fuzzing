@@ -12,26 +12,26 @@ public final class BitIbaFactoryFromLongIbaFactory {
 
     public static BitIbaFactory create(
             final LongIbaFactory longIbaFactory, final int firstLongOffsetInBits, final BigInteger lengthInBits) {
-<span class="nc" id="L15">        Arguments.checkNotNull(longIbaFactory, &quot;longIbaFactory&quot;);</span>
+<span class="fc" id="L15">        Arguments.checkNotNull(longIbaFactory, &quot;longIbaFactory&quot;);</span>
 
-<span class="nc" id="L17">        return () -&gt; {</span>
-<span class="nc" id="L18">            final LongIba longIba = longIbaFactory.create();</span>
+<span class="fc" id="L17">        return () -&gt; {</span>
+<span class="fc" id="L18">            final LongIba longIba = longIbaFactory.create();</span>
 
             try {
-<span class="nc" id="L21">                return BitIbaFromLongIba.create(longIba, firstLongOffsetInBits, lengthInBits);</span>
-<span class="nc" id="L22">            } catch (final IOException | RuntimeException exception) {</span>
-<span class="nc bnc" id="L23" title="All 2 branches missed.">                if (longIba != null) {</span>
+<span class="fc" id="L21">                return BitIbaFromLongIba.create(longIba, firstLongOffsetInBits, lengthInBits);</span>
+<span class="fc" id="L22">            } catch (final IOException | RuntimeException exception) {</span>
+<span class="pc bpc" id="L23" title="1 of 2 branches missed.">                if (longIba != null) {</span>
                     try {
-<span class="nc" id="L25">                        longIba.close();</span>
+<span class="fc" id="L25">                        longIba.close();</span>
 <span class="nc" id="L26">                    } catch (final IOException | RuntimeException closeException) {</span>
                         // Identity comparison is required because Throwable.addSuppressed() forbids self-suppression.
 <span class="nc bnc" id="L28" title="All 2 branches missed.">                        if (closeException != exception) {</span>
 <span class="nc" id="L29">                            exception.addSuppressed(closeException);</span>
                         }
-<span class="nc" id="L31">                    }</span>
+<span class="fc" id="L31">                    }</span>
                 }
 
-<span class="nc" id="L34">                throw exception;</span>
+<span class="fc" id="L34">                throw exception;</span>
             }
         };
     }
