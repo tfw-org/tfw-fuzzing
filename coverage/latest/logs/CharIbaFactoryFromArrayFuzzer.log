@@ -2,32 +2,32 @@ OpenJDK 64-Bit Server VM warning: Option CriticalJNINatives was deprecated in ve
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 INFO: using inputs from: /github/workspace/build-out/dummy_corpus_dir_for_CharIbaFactoryFromArrayFuzzer
 INFO: using inputs from: /github/workspace/cifuzz-corpus/CharIbaFactoryFromArrayFuzzer
-INFO: found LLVMFuzzerCustomMutator (0x7f9d5845eab0). Disabling -len_control by default.
+INFO: found LLVMFuzzerCustomMutator (0x7fd201affab0). Disabling -len_control by default.
 INFO: libFuzzer ignores flags that start with '--'
 INFO: Running with entropic power schedule (0xFF, 100).
-INFO: Seed: 794557571
-MERGE-OUTER: 111 files, 0 in the initial corpus, 0 processed earlier
+INFO: Seed: 3755655470
+MERGE-OUTER: 125 files, 0 in the initial corpus, 0 processed earlier
 MERGE-OUTER: attempt 1
 OpenJDK 64-Bit Server VM warning: Option CriticalJNINatives was deprecated in version 16.0 and will likely be removed in a future release.
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 INFO: using inputs from: /github/workspace/build-out/dummy_corpus_dir_for_CharIbaFactoryFromArrayFuzzer
 INFO: using inputs from: /github/workspace/cifuzz-corpus/CharIbaFactoryFromArrayFuzzer
-INFO: found LLVMFuzzerCustomMutator (0x7fccba970ab0). Disabling -len_control by default.
+INFO: found LLVMFuzzerCustomMutator (0x7f28b4af6ab0). Disabling -len_control by default.
 INFO: libFuzzer ignores flags that start with '--'
 INFO: Running with entropic power schedule (0xFF, 100).
-INFO: Seed: 1825546840
+INFO: Seed: 2105656742
 INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 1048576 bytes
-MERGE-INNER: using the control file '/tmp/libFuzzerTemp.Merge5066.txt'
-MERGE-INNER: 111 total files; 0 processed earlier; will process 111 files now
-#1	pulse  exec/s: 0 rss: 96Mb
-#2	pulse  exec/s: 0 rss: 96Mb
-#4	pulse  exec/s: 0 rss: 96Mb
-#8	pulse  exec/s: 0 rss: 96Mb
-#16	pulse  exec/s: 0 rss: 96Mb
-#32	pulse  exec/s: 0 rss: 96Mb
-#64	pulse  exec/s: 0 rss: 97Mb
-#111	DONE   exec/s: 0 rss: 98Mb
+MERGE-INNER: using the control file '/tmp/libFuzzerTemp.Merge4302.txt'
+MERGE-INNER: 125 total files; 0 processed earlier; will process 125 files now
+#1	pulse  exec/s: 0 rss: 100Mb
+#2	pulse  exec/s: 0 rss: 100Mb
+#4	pulse  exec/s: 0 rss: 100Mb
+#8	pulse  exec/s: 0 rss: 100Mb
+#16	pulse  exec/s: 0 rss: 100Mb
+#32	pulse  exec/s: 0 rss: 100Mb
+#64	pulse  exec/s: 0 rss: 101Mb
+#125	DONE   exec/s: 0 rss: 102Mb
 MERGE-OUTER: successful in 1 attempt(s)
-MERGE-OUTER: the control file has 14369 bytes
-MERGE-OUTER: consumed 0Mb (82Mb rss) to parse the control file
+MERGE-OUTER: the control file has 16231 bytes
+MERGE-OUTER: consumed 0Mb (87Mb rss) to parse the control file
 MERGE-OUTER: 0 new files with 0 new features added; 0 new coverage edges
