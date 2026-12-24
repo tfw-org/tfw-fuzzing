@@ -2,23 +2,24 @@
 
 import tfw.check.Argument;
 import tfw.check.Arguments;
+import tfw.immutable.Bit;
 
 public final class BitIlaUtil {
     private static final String OFFSET_IN_BITS_PARAMETER_NAME = &quot;offsetInBits&quot;;
-<span class="fc" id="L8">    private static final BitFunction COPY_BIT_FUNCTION = new BitFunction() {</span>
+<span class="fc" id="L9">    private static final BitFunction COPY_BIT_FUNCTION = new BitFunction() {</span>
         @Override
         public void partialLong(
                 long[] left, long leftOffsetInBits, long[] right, long rightOffsetInBits, long lengthInBits) {
-<span class="fc" id="L12">            final long partial = getPartialLong(right, rightOffsetInBits, lengthInBits);</span>
+<span class="fc" id="L13">            final long partial = getPartialLong(right, rightOffsetInBits, lengthInBits);</span>
 
-<span class="fc" id="L14">            setPartialLong(left, leftOffsetInBits, partial, lengthInBits);</span>
-<span class="fc" id="L15">        }</span>
+<span class="fc" id="L15">            setPartialLong(left, leftOffsetInBits, partial, lengthInBits);</span>
+<span class="fc" id="L16">        }</span>
 
         @Override
         public void forwardAlignedFullLongs(
                 long[] left, int leftOffsetInLongs, long[] right, int rightOffsetInLongs, int lengthInLongs) {
-<span class="fc" id="L20">            System.arraycopy(right, rightOffsetInLongs, left, leftOffsetInLongs, lengthInLongs);</span>
-<span class="fc" id="L21">        }</span>
+<span class="fc" id="L21">            System.arraycopy(right, rightOffsetInLongs, left, leftOffsetInLongs, lengthInLongs);</span>
+<span class="fc" id="L22">        }</span>
 
         @Override
         public void forwardMisalignedFullLongs(
@@ -28,21 +29,21 @@ public final class BitIlaUtil {
                 int rightOffsetInLongs,
                 int lengthInLongs,
                 int rightOffsetMod64) {
-<span class="fc bfc" id="L31" title="All 2 branches covered.">            for (int i = rightOffsetInLongs, j = leftOffsetInLongs; i &lt; rightOffsetInLongs + lengthInLongs; i++, j++) {</span>
-<span class="fc" id="L32">                left[j] = right[i] &lt;&lt; rightOffsetMod64 | right[i + 1] &gt;&gt;&gt; (Long.SIZE - rightOffsetMod64);</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">            for (int i = rightOffsetInLongs, j = leftOffsetInLongs; i &lt; rightOffsetInLongs + lengthInLongs; i++, j++) {</span>
+<span class="fc" id="L33">                left[j] = right[i] &lt;&lt; rightOffsetMod64 | right[i + 1] &gt;&gt;&gt; (Long.SIZE - rightOffsetMod64);</span>
             }
-<span class="fc" id="L34">        }</span>
+<span class="fc" id="L35">        }</span>
 
         @Override
         public void reverseAlignedFullLongs(
                 long[] left, int leftOffsetInLongs, long[] right, int rightOffsetInLongs, int lengthInLongs) {
-<span class="nc" id="L39">            System.arraycopy(</span>
+<span class="nc" id="L40">            System.arraycopy(</span>
                     right,
                     rightOffsetInLongs - (lengthInLongs - 1),
                     left,
                     leftOffsetInLongs - (lengthInLongs - 1),
                     lengthInLongs);
-<span class="nc" id="L45">        }</span>
+<span class="nc" id="L46">        }</span>
 
         @Override
         public void reverseMisalignedFullLongs(
@@ -52,10 +53,10 @@ public final class BitIlaUtil {
                 int rightOffsetInLongs,
                 int lengthInLongs,
                 int rightOffsetMod64) {
-<span class="nc bnc" id="L55" title="All 2 branches missed.">            for (int i = rightOffsetInLongs, j = leftOffsetInLongs; i &gt; rightOffsetInLongs - lengthInLongs; i--, j--) {</span>
-<span class="nc" id="L56">                left[j] = right[i] &lt;&lt; rightOffsetMod64 | right[i + 1] &gt;&gt;&gt; (Long.SIZE - rightOffsetMod64);</span>
+<span class="nc bnc" id="L56" title="All 2 branches missed.">            for (int i = rightOffsetInLongs, j = leftOffsetInLongs; i &gt; rightOffsetInLongs - lengthInLongs; i--, j--) {</span>
+<span class="nc" id="L57">                left[j] = right[i] &lt;&lt; rightOffsetMod64 | right[i + 1] &gt;&gt;&gt; (Long.SIZE - rightOffsetMod64);</span>
             }
-<span class="nc" id="L58">        }</span>
+<span class="nc" id="L59">        }</span>
     };
 
     public interface BitFunction {
@@ -86,6 +87,12 @@ public final class BitIlaUtil {
 
     private BitIlaUtil() {}
 
+    static int validateArrayLength(final int arrayLength, final String arrayName) {
+<span class="fc" id="L91">        final int maxArrayLength = (int) (Bit.MAX_BITS_IN_ARRAY / Long.SIZE);</span>
+<span class="fc" id="L92">        Arguments.checkLessThanOrEqual(arrayLength, arrayName, maxArrayLength);</span>
+<span class="fc" id="L93">        return arrayLength;</span>
+    }
+
     public static void performBitFunction(
             final BitFunction bitFunction,
             final long[] left,
@@ -93,31 +100,33 @@ public final class BitIlaUtil {
             final long[] right,
             final long rightOffsetInBits,
             final long lengthInBits) {
-<span class="fc" id="L96">        Argument.assertNotNull(bitFunction, &quot;bitFunction&quot;);</span>
-<span class="fc" id="L97">        Argument.assertNotNull(left, &quot;left&quot;);</span>
-<span class="fc" id="L98">        Argument.assertNotNull(right, &quot;right&quot;);</span>
-<span class="fc" id="L99">        Argument.assertNotLessThan(leftOffsetInBits, 0, &quot;leftOffsetInBits&quot;);</span>
-<span class="fc" id="L100">        Argument.assertNotLessThan(rightOffsetInBits, 0, &quot;rightOffsetInBits&quot;);</span>
-<span class="fc" id="L101">        Argument.assertNotLessThan(lengthInBits, 1, &quot;lengthInBits&quot;);</span>
+<span class="fc" id="L103">        Argument.assertNotNull(bitFunction, &quot;bitFunction&quot;);</span>
+<span class="fc" id="L104">        Argument.assertNotNull(left, &quot;left&quot;);</span>
+<span class="fc" id="L105">        Argument.assertNotNull(right, &quot;right&quot;);</span>
 
-<span class="fc" id="L103">        final long leftLengthInBits = left.length * (long) Long.SIZE;</span>
-<span class="fc" id="L104">        final long rightLengthInBits = right.length * (long) Long.SIZE;</span>
+<span class="fc" id="L107">        final long leftLengthInBits = validateArrayLength(left.length, &quot;left.length&quot;) * (long) Long.SIZE;</span>
+<span class="fc" id="L108">        final long rightLengthInBits = validateArrayLength(right.length, &quot;right.length&quot;) * (long) Long.SIZE;</span>
 
-<span class="fc" id="L106">        Argument.assertNotGreaterThan(leftOffsetInBits, leftLengthInBits, &quot;leftOffsetInBits&quot;, &quot;leftLengthInBits&quot;);</span>
-<span class="fc" id="L107">        Arguments.checkLessThanOrEqual(lengthInBits, &quot;lengthInBits&quot;, leftLengthInBits - leftOffsetInBits);</span>
-<span class="fc" id="L108">        Argument.assertNotGreaterThan(rightOffsetInBits, rightLengthInBits, &quot;rightOffsetInBits&quot;, &quot;rightLengthInBits&quot;);</span>
-<span class="fc" id="L109">        Arguments.checkLessThanOrEqual(lengthInBits, &quot;lengthInBits&quot;, rightLengthInBits - rightOffsetInBits);</span>
+<span class="fc" id="L110">        Argument.assertNotLessThan(leftOffsetInBits, 0, &quot;leftOffsetInBits&quot;);</span>
+<span class="fc" id="L111">        Argument.assertNotLessThan(rightOffsetInBits, 0, &quot;rightOffsetInBits&quot;);</span>
+<span class="fc" id="L112">        Argument.assertNotLessThan(lengthInBits, 1, &quot;lengthInBits&quot;);</span>
+<span class="fc" id="L113">        Argument.assertNotGreaterThan(lengthInBits, Bit.MAX_BITS_IN_ARRAY, &quot;lengthInBits&quot;, &quot;MAX_BITS_IN_ARRAY&quot;);</span>
 
-<span class="fc bfc" id="L111" title="All 2 branches covered.">        if (lengthInBits &lt; Long.SIZE) {</span>
-<span class="fc" id="L112">            bitFunction.partialLong(left, leftOffsetInBits, right, rightOffsetInBits, lengthInBits);</span>
-<span class="pc bpc" id="L113" title="5 of 6 branches missed.">        } else if (right == left</span>
+<span class="fc" id="L115">        Argument.assertNotGreaterThan(leftOffsetInBits, leftLengthInBits, &quot;leftOffsetInBits&quot;, &quot;leftLengthInBits&quot;);</span>
+<span class="fc" id="L116">        Arguments.checkLessThanOrEqual(lengthInBits, &quot;lengthInBits&quot;, leftLengthInBits - leftOffsetInBits);</span>
+<span class="fc" id="L117">        Argument.assertNotGreaterThan(rightOffsetInBits, rightLengthInBits, &quot;rightOffsetInBits&quot;, &quot;rightLengthInBits&quot;);</span>
+<span class="fc" id="L118">        Arguments.checkLessThanOrEqual(lengthInBits, &quot;lengthInBits&quot;, rightLengthInBits - rightOffsetInBits);</span>
+
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        if (lengthInBits &lt; Long.SIZE) {</span>
+<span class="fc" id="L121">            bitFunction.partialLong(left, leftOffsetInBits, right, rightOffsetInBits, lengthInBits);</span>
+<span class="pc bpc" id="L122" title="5 of 6 branches missed.">        } else if (right == left</span>
                 &amp;&amp; rightOffsetInBits &lt; leftOffsetInBits
                 &amp;&amp; rightOffsetInBits + lengthInBits &gt; leftOffsetInBits) {
-<span class="nc" id="L116">            reverseBitFunction(bitFunction, left, leftOffsetInBits, right, rightOffsetInBits, lengthInBits);</span>
+<span class="nc" id="L125">            reverseBitFunction(bitFunction, left, leftOffsetInBits, right, rightOffsetInBits, lengthInBits);</span>
         } else {
-<span class="fc" id="L118">            forwardBitFunction(bitFunction, left, leftOffsetInBits, right, rightOffsetInBits, lengthInBits);</span>
+<span class="fc" id="L127">            forwardBitFunction(bitFunction, left, leftOffsetInBits, right, rightOffsetInBits, lengthInBits);</span>
         }
-<span class="fc" id="L120">    }</span>
+<span class="fc" id="L129">    }</span>
 
     private static void reverseBitFunction(
             BitFunction bitFunction,
@@ -126,48 +135,48 @@ public final class BitIlaUtil {
             long[] right,
             long rightOffsetInBits,
             long lengthInBits) {
-<span class="nc" id="L129">        rightOffsetInBits += lengthInBits;</span>
-<span class="nc" id="L130">        leftOffsetInBits += lengthInBits;</span>
+<span class="nc" id="L138">        rightOffsetInBits += lengthInBits;</span>
+<span class="nc" id="L139">        leftOffsetInBits += lengthInBits;</span>
 
-<span class="nc" id="L132">        long rightOffsetMod64 = rightOffsetInBits % Long.SIZE;</span>
-<span class="nc" id="L133">        long leftOffsetMod64 = leftOffsetInBits % Long.SIZE;</span>
+<span class="nc" id="L141">        long rightOffsetMod64 = rightOffsetInBits % Long.SIZE;</span>
+<span class="nc" id="L142">        long leftOffsetMod64 = leftOffsetInBits % Long.SIZE;</span>
 
-<span class="nc bnc" id="L135" title="All 2 branches missed.">        if (leftOffsetMod64 != 0) {</span>
-<span class="nc" id="L136">            final long trailingPartialSize = Math.min(leftOffsetMod64, lengthInBits);</span>
+<span class="nc bnc" id="L144" title="All 2 branches missed.">        if (leftOffsetMod64 != 0) {</span>
+<span class="nc" id="L145">            final long trailingPartialSize = Math.min(leftOffsetMod64, lengthInBits);</span>
 
-<span class="nc" id="L138">            lengthInBits -= trailingPartialSize;</span>
-<span class="nc" id="L139">            leftOffsetInBits -= trailingPartialSize;</span>
-<span class="nc" id="L140">            rightOffsetInBits -= trailingPartialSize;</span>
-<span class="nc" id="L141">            rightOffsetMod64 = rightOffsetInBits % Long.SIZE;</span>
+<span class="nc" id="L147">            lengthInBits -= trailingPartialSize;</span>
+<span class="nc" id="L148">            leftOffsetInBits -= trailingPartialSize;</span>
+<span class="nc" id="L149">            rightOffsetInBits -= trailingPartialSize;</span>
+<span class="nc" id="L150">            rightOffsetMod64 = rightOffsetInBits % Long.SIZE;</span>
 
-<span class="nc" id="L143">            bitFunction.partialLong(left, leftOffsetInBits, right, rightOffsetInBits, trailingPartialSize);</span>
+<span class="nc" id="L152">            bitFunction.partialLong(left, leftOffsetInBits, right, rightOffsetInBits, trailingPartialSize);</span>
         }
 
-<span class="nc bnc" id="L146" title="All 2 branches missed.">        if (lengthInBits &gt; Long.SIZE - 1) {</span>
-<span class="nc" id="L147">            final int lengthInLongs = (int) (lengthInBits / Long.SIZE);</span>
-<span class="nc" id="L148">            final int leftOffsetInLongs = (int) ((leftOffsetInBits - Long.SIZE) / Long.SIZE);</span>
-<span class="nc" id="L149">            final int rightOffsetInLongs = (int) ((rightOffsetInBits - Long.SIZE) / Long.SIZE);</span>
+<span class="nc bnc" id="L155" title="All 2 branches missed.">        if (lengthInBits &gt; Long.SIZE - 1) {</span>
+<span class="nc" id="L156">            final int lengthInLongs = (int) (lengthInBits / Long.SIZE);</span>
+<span class="nc" id="L157">            final int leftOffsetInLongs = (int) ((leftOffsetInBits - Long.SIZE) / Long.SIZE);</span>
+<span class="nc" id="L158">            final int rightOffsetInLongs = (int) ((rightOffsetInBits - Long.SIZE) / Long.SIZE);</span>
 
-<span class="nc bnc" id="L151" title="All 2 branches missed.">            if (rightOffsetMod64 == 0) {</span>
-<span class="nc" id="L152">                bitFunction.reverseAlignedFullLongs(left, leftOffsetInLongs, right, rightOffsetInLongs, lengthInLongs);</span>
+<span class="nc bnc" id="L160" title="All 2 branches missed.">            if (rightOffsetMod64 == 0) {</span>
+<span class="nc" id="L161">                bitFunction.reverseAlignedFullLongs(left, leftOffsetInLongs, right, rightOffsetInLongs, lengthInLongs);</span>
             } else {
-<span class="nc" id="L154">                bitFunction.reverseMisalignedFullLongs(</span>
+<span class="nc" id="L163">                bitFunction.reverseMisalignedFullLongs(</span>
                         left, leftOffsetInLongs, right, rightOffsetInLongs, lengthInLongs, (int) rightOffsetMod64);
             }
 
-<span class="nc" id="L158">            rightOffsetInBits -= lengthInLongs * (long) Long.SIZE;</span>
-<span class="nc" id="L159">            leftOffsetInBits -= lengthInLongs * (long) Long.SIZE;</span>
+<span class="nc" id="L167">            rightOffsetInBits -= lengthInLongs * (long) Long.SIZE;</span>
+<span class="nc" id="L168">            leftOffsetInBits -= lengthInLongs * (long) Long.SIZE;</span>
         }
 
-<span class="nc" id="L162">        final long leadingPartialSize = lengthInBits % Long.SIZE;</span>
+<span class="nc" id="L171">        final long leadingPartialSize = lengthInBits % Long.SIZE;</span>
 
-<span class="nc" id="L164">        rightOffsetInBits -= leadingPartialSize;</span>
-<span class="nc" id="L165">        leftOffsetInBits -= leadingPartialSize;</span>
+<span class="nc" id="L173">        rightOffsetInBits -= leadingPartialSize;</span>
+<span class="nc" id="L174">        leftOffsetInBits -= leadingPartialSize;</span>
 
-<span class="nc bnc" id="L167" title="All 2 branches missed.">        if (leadingPartialSize &gt; 0) {</span>
-<span class="nc" id="L168">            bitFunction.partialLong(left, leftOffsetInBits, right, rightOffsetInBits, leadingPartialSize);</span>
+<span class="nc bnc" id="L176" title="All 2 branches missed.">        if (leadingPartialSize &gt; 0) {</span>
+<span class="nc" id="L177">            bitFunction.partialLong(left, leftOffsetInBits, right, rightOffsetInBits, leadingPartialSize);</span>
         }
-<span class="nc" id="L170">    }</span>
+<span class="nc" id="L179">    }</span>
 
     private static void forwardBitFunction(
             BitFunction bitFunction,
@@ -176,122 +185,124 @@ public final class BitIlaUtil {
             long[] right,
             long rightOffsetInBits,
             long lengthInBits) {
-<span class="fc" id="L179">        long rightOffsetMod64 = rightOffsetInBits % Long.SIZE;</span>
-<span class="fc" id="L180">        long leftOffsetMod64 = leftOffsetInBits % Long.SIZE;</span>
+<span class="fc" id="L188">        long rightOffsetMod64 = rightOffsetInBits % Long.SIZE;</span>
+<span class="fc" id="L189">        long leftOffsetMod64 = leftOffsetInBits % Long.SIZE;</span>
 
-<span class="fc bfc" id="L182" title="All 2 branches covered.">        if (leftOffsetMod64 != 0) {</span>
-<span class="fc" id="L183">            final long leadingPartialSize = Math.min(Long.SIZE - leftOffsetMod64, lengthInBits);</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">        if (leftOffsetMod64 != 0) {</span>
+<span class="fc" id="L192">            final long leadingPartialSize = Math.min(Long.SIZE - leftOffsetMod64, lengthInBits);</span>
 
-<span class="fc" id="L185">            bitFunction.partialLong(left, leftOffsetInBits, right, rightOffsetInBits, leadingPartialSize);</span>
+<span class="fc" id="L194">            bitFunction.partialLong(left, leftOffsetInBits, right, rightOffsetInBits, leadingPartialSize);</span>
 
-<span class="fc" id="L187">            lengthInBits -= leadingPartialSize;</span>
-<span class="fc" id="L188">            leftOffsetInBits += leadingPartialSize;</span>
-<span class="fc" id="L189">            rightOffsetInBits += leadingPartialSize;</span>
-<span class="fc" id="L190">            rightOffsetMod64 = rightOffsetInBits % Long.SIZE;</span>
+<span class="fc" id="L196">            lengthInBits -= leadingPartialSize;</span>
+<span class="fc" id="L197">            leftOffsetInBits += leadingPartialSize;</span>
+<span class="fc" id="L198">            rightOffsetInBits += leadingPartialSize;</span>
+<span class="fc" id="L199">            rightOffsetMod64 = rightOffsetInBits % Long.SIZE;</span>
         }
 
-<span class="fc" id="L193">        final int lengthInLongs = (int) (lengthInBits / Long.SIZE);</span>
-<span class="fc" id="L194">        final int leftOffsetInLongs = (int) (leftOffsetInBits / Long.SIZE);</span>
-<span class="fc" id="L195">        final int rightOffsetInLongs = (int) (rightOffsetInBits / Long.SIZE);</span>
+<span class="fc" id="L202">        final int lengthInLongs = (int) (lengthInBits / Long.SIZE);</span>
+<span class="fc" id="L203">        final int leftOffsetInLongs = (int) (leftOffsetInBits / Long.SIZE);</span>
+<span class="fc" id="L204">        final int rightOffsetInLongs = (int) (rightOffsetInBits / Long.SIZE);</span>
 
-<span class="fc bfc" id="L197" title="All 2 branches covered.">        if (rightOffsetMod64 == 0) {</span>
-<span class="fc" id="L198">            bitFunction.forwardAlignedFullLongs(left, leftOffsetInLongs, right, rightOffsetInLongs, lengthInLongs);</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">        if (rightOffsetMod64 == 0) {</span>
+<span class="fc" id="L207">            bitFunction.forwardAlignedFullLongs(left, leftOffsetInLongs, right, rightOffsetInLongs, lengthInLongs);</span>
         } else {
-<span class="fc" id="L200">            bitFunction.forwardMisalignedFullLongs(</span>
+<span class="fc" id="L209">            bitFunction.forwardMisalignedFullLongs(</span>
                     left, leftOffsetInLongs, right, rightOffsetInLongs, lengthInLongs, (int) rightOffsetMod64);
         }
 
-<span class="fc" id="L204">        rightOffsetInBits += lengthInLongs * (long) Long.SIZE;</span>
-<span class="fc" id="L205">        leftOffsetInBits += lengthInLongs * (long) Long.SIZE;</span>
+<span class="fc" id="L213">        rightOffsetInBits += lengthInLongs * (long) Long.SIZE;</span>
+<span class="fc" id="L214">        leftOffsetInBits += lengthInLongs * (long) Long.SIZE;</span>
 
-<span class="fc" id="L207">        final long trailingPartialSize = lengthInBits % Long.SIZE;</span>
+<span class="fc" id="L216">        final long trailingPartialSize = lengthInBits % Long.SIZE;</span>
 
-<span class="fc bfc" id="L209" title="All 2 branches covered.">        if (trailingPartialSize &gt; 0) {</span>
-<span class="fc" id="L210">            bitFunction.partialLong(left, leftOffsetInBits, right, rightOffsetInBits, trailingPartialSize);</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">        if (trailingPartialSize &gt; 0) {</span>
+<span class="fc" id="L219">            bitFunction.partialLong(left, leftOffsetInBits, right, rightOffsetInBits, trailingPartialSize);</span>
         }
-<span class="fc" id="L212">    }</span>
+<span class="fc" id="L221">    }</span>
 
     public static long getPartialLong(final long[] array, final long offsetInBits, final long lengthInBits) {
-<span class="fc" id="L215">        Argument.assertNotNull(array, &quot;array&quot;);</span>
-<span class="fc" id="L216">        Argument.assertNotLessThan(offsetInBits, 0, OFFSET_IN_BITS_PARAMETER_NAME);</span>
-<span class="fc" id="L217">        Argument.assertNotLessThan(lengthInBits, 0, &quot;lengthInBits&quot;);</span>
-<span class="fc" id="L218">        Arguments.checkLessThanOrEqual(lengthInBits, &quot;lengthInBits&quot;, Long.SIZE);</span>
+<span class="fc" id="L224">        Argument.assertNotNull(array, &quot;array&quot;);</span>
 
-<span class="fc" id="L220">        final long arrayLengthInBits = array.length * (long) Long.SIZE;</span>
+<span class="fc" id="L226">        final long arrayLengthInBits = validateArrayLength(array.length, &quot;array.length&quot;) * (long) Long.SIZE;</span>
 
-<span class="fc" id="L222">        Argument.assertNotGreaterThan(</span>
+<span class="fc" id="L228">        Argument.assertNotLessThan(offsetInBits, 0, OFFSET_IN_BITS_PARAMETER_NAME);</span>
+<span class="fc" id="L229">        Argument.assertNotLessThan(lengthInBits, 0, &quot;lengthInBits&quot;);</span>
+<span class="fc" id="L230">        Arguments.checkLessThanOrEqual(lengthInBits, &quot;lengthInBits&quot;, Long.SIZE);</span>
+
+<span class="fc" id="L232">        Argument.assertNotGreaterThan(</span>
                 offsetInBits, arrayLengthInBits, OFFSET_IN_BITS_PARAMETER_NAME, &quot;arrayLengthInBits&quot;);
-<span class="fc" id="L224">        Arguments.checkLessThanOrEqual(lengthInBits, &quot;lengthInBits&quot;, arrayLengthInBits - offsetInBits);</span>
+<span class="fc" id="L234">        Arguments.checkLessThanOrEqual(lengthInBits, &quot;lengthInBits&quot;, arrayLengthInBits - offsetInBits);</span>
 
-<span class="pc bpc" id="L226" title="1 of 2 branches missed.">        if (lengthInBits == 0) {</span>
-<span class="nc" id="L227">            return 0;</span>
+<span class="pc bpc" id="L236" title="1 of 2 branches missed.">        if (lengthInBits == 0) {</span>
+<span class="nc" id="L237">            return 0;</span>
         }
 
-<span class="fc" id="L230">        final int offsetInLongs = (int) (offsetInBits / Long.SIZE);</span>
-<span class="fc" id="L231">        final int offsetMod64 = (int) (offsetInBits % Long.SIZE);</span>
+<span class="fc" id="L240">        final int offsetInLongs = (int) (offsetInBits / Long.SIZE);</span>
+<span class="fc" id="L241">        final int offsetMod64 = (int) (offsetInBits % Long.SIZE);</span>
 
-<span class="fc" id="L233">        long full = array[offsetInLongs] &lt;&lt; offsetMod64;</span>
+<span class="fc" id="L243">        long full = array[offsetInLongs] &lt;&lt; offsetMod64;</span>
 
-<span class="fc bfc" id="L235" title="All 2 branches covered.">        if (offsetMod64 + lengthInBits &gt; Long.SIZE) {</span>
-<span class="fc" id="L236">            full |= array[offsetInLongs + 1] &gt;&gt;&gt; (Long.SIZE - offsetMod64);</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">        if (offsetMod64 + lengthInBits &gt; Long.SIZE) {</span>
+<span class="fc" id="L246">            full |= array[offsetInLongs + 1] &gt;&gt;&gt; (Long.SIZE - offsetMod64);</span>
         }
 
-<span class="fc" id="L239">        return full &gt;&gt;&gt; (Long.SIZE - lengthInBits);</span>
+<span class="fc" id="L249">        return full &gt;&gt;&gt; (Long.SIZE - lengthInBits);</span>
     }
 
     public static void setPartialLong(
             final long[] array, final long offsetInBits, long partialLong, final long lengthInBits) {
-<span class="fc" id="L244">        Argument.assertNotNull(array, &quot;array&quot;);</span>
-<span class="fc" id="L245">        Argument.assertNotLessThan(offsetInBits, 0, OFFSET_IN_BITS_PARAMETER_NAME);</span>
-<span class="fc" id="L246">        Argument.assertNotLessThan(lengthInBits, 0, &quot;lengthInBits&quot;);</span>
-<span class="fc" id="L247">        Arguments.checkLessThanOrEqual(lengthInBits, &quot;lengthInBits&quot;, Long.SIZE);</span>
+<span class="fc" id="L254">        Argument.assertNotNull(array, &quot;array&quot;);</span>
 
-<span class="fc" id="L249">        final long arrayLengthInBits = array.length * (long) Long.SIZE;</span>
+<span class="fc" id="L256">        final long arrayLengthInBits = validateArrayLength(array.length, &quot;array.length&quot;) * (long) Long.SIZE;</span>
 
-<span class="fc" id="L251">        Argument.assertNotGreaterThan(</span>
+<span class="fc" id="L258">        Argument.assertNotLessThan(offsetInBits, 0, OFFSET_IN_BITS_PARAMETER_NAME);</span>
+<span class="fc" id="L259">        Argument.assertNotLessThan(lengthInBits, 0, &quot;lengthInBits&quot;);</span>
+<span class="fc" id="L260">        Arguments.checkLessThanOrEqual(lengthInBits, &quot;lengthInBits&quot;, Long.SIZE);</span>
+
+<span class="fc" id="L262">        Argument.assertNotGreaterThan(</span>
                 offsetInBits, arrayLengthInBits, OFFSET_IN_BITS_PARAMETER_NAME, &quot;arrayLengthInBits&quot;);
-<span class="fc" id="L253">        Arguments.checkLessThanOrEqual(lengthInBits, &quot;lengthInBits&quot;, arrayLengthInBits - offsetInBits);</span>
+<span class="fc" id="L264">        Arguments.checkLessThanOrEqual(lengthInBits, &quot;lengthInBits&quot;, arrayLengthInBits - offsetInBits);</span>
 
-<span class="pc bpc" id="L255" title="1 of 2 branches missed.">        if (lengthInBits == 0) {</span>
-<span class="nc" id="L256">            return;</span>
+<span class="pc bpc" id="L266" title="1 of 2 branches missed.">        if (lengthInBits == 0) {</span>
+<span class="nc" id="L267">            return;</span>
         }
 
-<span class="fc" id="L259">        final int offsetInLongs = (int) (offsetInBits / Long.SIZE);</span>
-<span class="fc" id="L260">        final int offsetMod64 = (int) (offsetInBits % Long.SIZE);</span>
-<span class="fc" id="L261">        final long first = array[offsetInLongs];</span>
+<span class="fc" id="L270">        final int offsetInLongs = (int) (offsetInBits / Long.SIZE);</span>
+<span class="fc" id="L271">        final int offsetMod64 = (int) (offsetInBits % Long.SIZE);</span>
+<span class="fc" id="L272">        final long first = array[offsetInLongs];</span>
 
-<span class="fc" id="L263">        partialLong &lt;&lt;= (int) (Long.SIZE - lengthInBits);</span>
+<span class="fc" id="L274">        partialLong &lt;&lt;= (int) (Long.SIZE - lengthInBits);</span>
 
-<span class="fc bfc" id="L265" title="All 2 branches covered.">        if (offsetMod64 + lengthInBits &lt;= Long.SIZE) {</span>
-<span class="fc" id="L266">            long mask = 1L &lt;&lt; (Long.SIZE - 1L);</span>
+<span class="fc bfc" id="L276" title="All 2 branches covered.">        if (offsetMod64 + lengthInBits &lt;= Long.SIZE) {</span>
+<span class="fc" id="L277">            long mask = 1L &lt;&lt; (Long.SIZE - 1L);</span>
 
-<span class="fc" id="L268">            mask &gt;&gt;= (int) (lengthInBits - 1L);</span>
-<span class="fc" id="L269">            partialLong &gt;&gt;&gt;= offsetMod64;</span>
-<span class="fc" id="L270">            mask &gt;&gt;&gt;= offsetMod64;</span>
-<span class="fc" id="L271">            array[offsetInLongs] = (first &amp; ~mask) | partialLong;</span>
-<span class="fc" id="L272">        } else {</span>
-<span class="fc" id="L273">            final long second = array[offsetInLongs + 1];</span>
-<span class="fc" id="L274">            final int firstLengthInBits = Long.SIZE - offsetMod64;</span>
-<span class="fc" id="L275">            final int secondLengthInBits = (int) lengthInBits - firstLengthInBits;</span>
+<span class="fc" id="L279">            mask &gt;&gt;= (int) (lengthInBits - 1L);</span>
+<span class="fc" id="L280">            partialLong &gt;&gt;&gt;= offsetMod64;</span>
+<span class="fc" id="L281">            mask &gt;&gt;&gt;= offsetMod64;</span>
+<span class="fc" id="L282">            array[offsetInLongs] = (first &amp; ~mask) | partialLong;</span>
+<span class="fc" id="L283">        } else {</span>
+<span class="fc" id="L284">            final long second = array[offsetInLongs + 1];</span>
+<span class="fc" id="L285">            final int firstLengthInBits = Long.SIZE - offsetMod64;</span>
+<span class="fc" id="L286">            final int secondLengthInBits = (int) lengthInBits - firstLengthInBits;</span>
 
-<span class="fc" id="L277">            array[offsetInLongs] = first &gt;&gt;&gt; firstLengthInBits &lt;&lt; firstLengthInBits | partialLong &gt;&gt;&gt; offsetMod64;</span>
-<span class="fc" id="L278">            array[offsetInLongs + 1] =</span>
+<span class="fc" id="L288">            array[offsetInLongs] = first &gt;&gt;&gt; firstLengthInBits &lt;&lt; firstLengthInBits | partialLong &gt;&gt;&gt; offsetMod64;</span>
+<span class="fc" id="L289">            array[offsetInLongs + 1] =</span>
                     partialLong &lt;&lt; firstLengthInBits | second &lt;&lt; secondLengthInBits &gt;&gt;&gt; secondLengthInBits;
         }
-<span class="fc" id="L281">    }</span>
+<span class="fc" id="L292">    }</span>
 
     public static void setLeftJustifiedPartialLong(
             final long[] array, final long offset, final long partialLong, final long lengthInBits) {
-<span class="nc" id="L285">        setPartialLong(array, offset, partialLong &gt;&gt;&gt; (Long.SIZE - lengthInBits), lengthInBits);</span>
-<span class="nc" id="L286">    }</span>
+<span class="nc" id="L296">        setPartialLong(array, offset, partialLong &gt;&gt;&gt; (Long.SIZE - lengthInBits), lengthInBits);</span>
+<span class="nc" id="L297">    }</span>
 
     public static long getBit(final long[] array, long offset) {
-<span class="nc" id="L289">        return getPartialLong(array, offset, 1);</span>
+<span class="nc" id="L300">        return getPartialLong(array, offset, 1);</span>
     }
 
     public static void setBit(long[] array, long offset, long bit) {
-<span class="nc" id="L293">        setPartialLong(array, offset, bit &amp; 1L, 1);</span>
-<span class="nc" id="L294">    }</span>
+<span class="nc" id="L304">        setPartialLong(array, offset, bit &amp; 1L, 1);</span>
+<span class="nc" id="L305">    }</span>
 
     public static void copy(
             final long[] left,
@@ -299,7 +310,7 @@ public final class BitIlaUtil {
             final long[] right,
             final long rightOffsetInBits,
             final long lengthInBits) {
-<span class="fc" id="L302">        performBitFunction(COPY_BIT_FUNCTION, left, leftOffsetInBits, right, rightOffsetInBits, lengthInBits);</span>
-<span class="fc" id="L303">    }</span>
+<span class="fc" id="L313">        performBitFunction(COPY_BIT_FUNCTION, left, leftOffsetInBits, right, rightOffsetInBits, lengthInBits);</span>
+<span class="fc" id="L314">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

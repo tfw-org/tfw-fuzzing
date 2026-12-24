@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ImmutableBigIntegerArrayUtil.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JaCoCo Coverage Report</a> &gt; <a href="index.source.html" class="el_package">tfw.immutable.iba</a> &gt; <span class="el_source">ImmutableBigIntegerArrayUtil.java</span></div><h1>ImmutableBigIntegerArrayUtil.java</h1><pre class="source lang-java linenums">package tfw.immutable.iba;
 
-import static tfw.immutable.iba.bitiba.BitIba.MAX_BITS_IN_ARRAY;
+import static tfw.immutable.Bit.MAX_BITS_IN_ARRAY;
 
 import java.math.BigInteger;
 import tfw.check.Arguments;
@@ -32,24 +32,27 @@ public class ImmutableBigIntegerArrayUtil {
             BigInteger ibaStartInBits,
             BigInteger ibaLengthInBits,
             long lengthInBits) {
-<span class="fc" id="L35">        final long arrayLengthInBits = arrayLength * (long) Long.SIZE;</span>
+<span class="fc" id="L35">        Arguments.checkGreaterThanOrEqual(arrayLength, ARRAY_LENGTH, 0);</span>
+<span class="fc" id="L36">        Arguments.checkLessThanOrEqual(arrayLength, ARRAY_LENGTH, MAX_BITS_IN_ARRAY / Long.SIZE);</span>
 
-<span class="fc" id="L37">        Arguments.checkGreaterThanOrEqual(arrayOffsetInBits, ARRAY_OFFSET_IN_BITS, 0);</span>
-<span class="fc" id="L38">        Arguments.checkLessThanOrEqual(arrayOffsetInBits, ARRAY_OFFSET_IN_BITS, MAX_BITS_IN_ARRAY);</span>
-<span class="fc" id="L39">        Arguments.checkGreaterThanOrEqual(lengthInBits, LENGTH_IN_BITS, 0);</span>
-<span class="fc" id="L40">        Arguments.checkLessThan(lengthInBits, LENGTH_IN_BITS, MAX_BITS_IN_ARRAY);</span>
-<span class="fc" id="L41">        Arguments.checkNotNull(ibaLengthInBits, &quot;ibaLengthInBits&quot;);</span>
-<span class="fc" id="L42">        Arguments.checkGreaterThanOrEqual(ibaStartInBits, &quot;ibaStartInBits&quot;, BigInteger.ZERO);</span>
-<span class="fc" id="L43">        Arguments.checkLessThanOrEqual(</span>
+<span class="fc" id="L38">        final long arrayLengthInBits = arrayLength * (long) Long.SIZE;</span>
+
+<span class="fc" id="L40">        Arguments.checkGreaterThanOrEqual(arrayOffsetInBits, ARRAY_OFFSET_IN_BITS, 0);</span>
+<span class="fc" id="L41">        Arguments.checkLessThanOrEqual(arrayOffsetInBits, ARRAY_OFFSET_IN_BITS, MAX_BITS_IN_ARRAY);</span>
+<span class="fc" id="L42">        Arguments.checkGreaterThanOrEqual(lengthInBits, LENGTH_IN_BITS, 0);</span>
+<span class="fc" id="L43">        Arguments.checkLessThanOrEqual(lengthInBits, LENGTH_IN_BITS, MAX_BITS_IN_ARRAY);</span>
+<span class="fc" id="L44">        Arguments.checkNotNull(ibaLengthInBits, &quot;ibaLengthInBits&quot;);</span>
+<span class="fc" id="L45">        Arguments.checkGreaterThanOrEqual(ibaStartInBits, &quot;ibaStartInBits&quot;, BigInteger.ZERO);</span>
+<span class="fc" id="L46">        Arguments.checkLessThanOrEqual(</span>
                 lengthInBits,
                 LENGTH_IN_BITS,
                 arrayLengthInBits - arrayOffsetInBits,
                 &quot;arrayLength*Long.SIZE-arrayOffsetInBits&quot;);
-<span class="fc" id="L48">        Arguments.checkLessThanOrEqual(</span>
-<span class="fc" id="L49">                BigInteger.valueOf(lengthInBits),</span>
+<span class="fc" id="L51">        Arguments.checkLessThanOrEqual(</span>
+<span class="fc" id="L52">                BigInteger.valueOf(lengthInBits),</span>
                 LENGTH_IN_BITS,
-<span class="fc" id="L51">                ibaLengthInBits.subtract(ibaStartInBits),</span>
+<span class="fc" id="L54">                ibaLengthInBits.subtract(ibaStartInBits),</span>
                 &quot;ibaLengthInBits-ibaStartInBits&quot;);
-<span class="fc" id="L53">    }</span>
+<span class="fc" id="L56">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

@@ -2,29 +2,63 @@
 
 import java.io.IOException;
 import tfw.check.Argument;
+import tfw.immutable.Bit;
 import tfw.immutable.ila.longila.LongIla;
 
 public final class BitIlaFromLongIla {
     private BitIlaFromLongIla() {}
 
+    static long getMaxChunkLengthInBits(final int sourceOffsetInBits) {
+<span class="nc" id="L12">        final long leadingLongCount = (sourceOffsetInBits + Long.SIZE - 1) / Long.SIZE;</span>
+<span class="nc" id="L13">        return Bit.MAX_BITS_IN_ARRAY - leadingLongCount * Long.SIZE;</span>
+    }
+
+    static void copyChunks(
+            final LongIla longIla,
+            final long[] array,
+            final long destinationOffsetInBits,
+            final long sourceStartInLongs,
+            final int sourceOffsetInBits,
+            final long lengthInBits,
+            final long maxChunkLengthInBits)
+            throws IOException {
+<span class="nc" id="L25">        long currentSourceStartInLongs = sourceStartInLongs;</span>
+<span class="nc" id="L26">        long currentDestinationOffsetInBits = destinationOffsetInBits;</span>
+<span class="nc" id="L27">        long remainingLengthInBits = lengthInBits;</span>
+
+<span class="nc bnc" id="L29" title="All 2 branches missed.">        while (remainingLengthInBits &gt; 0) {</span>
+<span class="nc" id="L30">            final long chunkLengthInBits = Math.min(remainingLengthInBits, maxChunkLengthInBits);</span>
+<span class="nc" id="L31">            final int chunkLengthInLongs = (int) requiredLengthInLongs(sourceOffsetInBits, chunkLengthInBits);</span>
+<span class="nc" id="L32">            final long[] tempArray = new long[chunkLengthInLongs];</span>
+
+<span class="nc" id="L34">            longIla.get(tempArray, 0, currentSourceStartInLongs, chunkLengthInLongs);</span>
+
+<span class="nc" id="L36">            BitIlaUtil.copy(array, currentDestinationOffsetInBits, tempArray, sourceOffsetInBits, chunkLengthInBits);</span>
+
+<span class="nc" id="L38">            currentSourceStartInLongs += chunkLengthInBits / Long.SIZE;</span>
+<span class="nc" id="L39">            currentDestinationOffsetInBits += chunkLengthInBits;</span>
+<span class="nc" id="L40">            remainingLengthInBits -= chunkLengthInBits;</span>
+<span class="nc" id="L41">        }</span>
+<span class="nc" id="L42">    }</span>
+
     public static BitIla create(final LongIla longIla, final int firstLongOffsetInBits, final long lengthInBits) {
-<span class="nc" id="L11">        Argument.assertNotNull(longIla, &quot;longIla&quot;);</span>
-<span class="nc" id="L12">        Argument.assertNotLessThan(firstLongOffsetInBits, 0, &quot;firstLongOffsetInBits&quot;);</span>
-<span class="nc" id="L13">        Argument.assertNotGreaterThan(firstLongOffsetInBits, 63, &quot;firstLongOffsetInBits&quot;);</span>
-<span class="nc" id="L14">        Argument.assertNotLessThan(lengthInBits, 0, &quot;lengthInBits&quot;);</span>
+<span class="nc" id="L45">        Argument.assertNotNull(longIla, &quot;longIla&quot;);</span>
+<span class="nc" id="L46">        Argument.assertNotLessThan(firstLongOffsetInBits, 0, &quot;firstLongOffsetInBits&quot;);</span>
+<span class="nc" id="L47">        Argument.assertNotGreaterThan(firstLongOffsetInBits, 63, &quot;firstLongOffsetInBits&quot;);</span>
+<span class="nc" id="L48">        Argument.assertNotLessThan(lengthInBits, 0, &quot;lengthInBits&quot;);</span>
 
-<span class="nc" id="L16">        final long requiredLongCount = requiredLengthInLongs(firstLongOffsetInBits, lengthInBits);</span>
+<span class="nc" id="L50">        final long requiredLongCount = requiredLengthInLongs(firstLongOffsetInBits, lengthInBits);</span>
 
-<span class="nc bnc" id="L18" title="All 2 branches missed.">        if (requiredLongCount &gt; 0) {</span>
+<span class="nc bnc" id="L52" title="All 2 branches missed.">        if (requiredLongCount &gt; 0) {</span>
             try {
-<span class="nc" id="L20">                Argument.assertNotGreaterThan(</span>
-<span class="nc" id="L21">                        requiredLongCount, longIla.length(), &quot;requiredLongCount&quot;, &quot;longIla.length()&quot;);</span>
-<span class="nc" id="L22">            } catch (final IOException exception) {</span>
-<span class="nc" id="L23">                throw new IllegalArgumentException(&quot;Could not get longIla length!&quot;, exception);</span>
-<span class="nc" id="L24">            }</span>
+<span class="nc" id="L54">                Argument.assertNotGreaterThan(</span>
+<span class="nc" id="L55">                        requiredLongCount, longIla.length(), &quot;requiredLongCount&quot;, &quot;longIla.length()&quot;);</span>
+<span class="nc" id="L56">            } catch (final IOException exception) {</span>
+<span class="nc" id="L57">                throw new IllegalArgumentException(&quot;Could not get longIla length!&quot;, exception);</span>
+<span class="nc" id="L58">            }</span>
         }
 
-<span class="nc" id="L27">        return new BitIlaImpl(longIla, firstLongOffsetInBits, lengthInBits);</span>
+<span class="nc" id="L61">        return new BitIlaImpl(longIla, firstLongOffsetInBits, lengthInBits);</span>
     }
 
     private static class BitIlaImpl extends AbstractBitIla {
@@ -32,45 +66,47 @@ public final class BitIlaFromLongIla {
         private final int firstLongOffsetInBits;
         private final long lengthInBits;
 
-<span class="nc" id="L35">        public BitIlaImpl(final LongIla longIla, final int firstLongOffsetInBits, final long lengthInBits) {</span>
-<span class="nc" id="L36">            this.longIla = longIla;</span>
-<span class="nc" id="L37">            this.firstLongOffsetInBits = firstLongOffsetInBits;</span>
-<span class="nc" id="L38">            this.lengthInBits = lengthInBits;</span>
-<span class="nc" id="L39">        }</span>
+<span class="nc" id="L69">        public BitIlaImpl(final LongIla longIla, final int firstLongOffsetInBits, final long lengthInBits) {</span>
+<span class="nc" id="L70">            this.longIla = longIla;</span>
+<span class="nc" id="L71">            this.firstLongOffsetInBits = firstLongOffsetInBits;</span>
+<span class="nc" id="L72">            this.lengthInBits = lengthInBits;</span>
+<span class="nc" id="L73">        }</span>
 
         @Override
         protected long lengthInBitsImpl() throws IOException {
-<span class="nc" id="L43">            return lengthInBits;</span>
+<span class="nc" id="L77">            return lengthInBits;</span>
         }
 
         @Override
         protected void getImpl(
                 final long[] array, final long arrayOffsetInBits, final long ilaStartInBits, final long lengthInBits)
                 throws IOException {
-<span class="nc" id="L50">            final long ilaStartInLongs = ilaStartInBits / Long.SIZE;</span>
-<span class="nc" id="L51">            final int ilaStartOffsetInBits = (int) (ilaStartInBits % Long.SIZE);</span>
-<span class="nc" id="L52">            final int sourceOffsetInBits = firstLongOffsetInBits + ilaStartOffsetInBits;</span>
-<span class="nc" id="L53">            final long requiredLengthInLongs = requiredLengthInLongs(sourceOffsetInBits, lengthInBits);</span>
-<span class="nc" id="L54">            final int lengthInLongs = (int) requiredLengthInLongs;</span>
-<span class="nc" id="L55">            final long[] tempArray = new long[lengthInLongs];</span>
+<span class="nc" id="L84">            final long sourceStartInLongs = ilaStartInBits / Long.SIZE;</span>
+<span class="nc" id="L85">            final int sourceOffsetInBits = firstLongOffsetInBits + (int) (ilaStartInBits % Long.SIZE);</span>
+<span class="nc" id="L86">            final long maxChunkLengthInBits = getMaxChunkLengthInBits(sourceOffsetInBits);</span>
 
-<span class="nc" id="L57">            longIla.get(tempArray, 0, ilaStartInLongs, lengthInLongs);</span>
-
-<span class="nc" id="L59">            BitIlaUtil.copy(array, arrayOffsetInBits, tempArray, sourceOffsetInBits, lengthInBits);</span>
-<span class="nc" id="L60">        }</span>
+<span class="nc" id="L88">            copyChunks(</span>
+                    longIla,
+                    array,
+                    arrayOffsetInBits,
+                    sourceStartInLongs,
+                    sourceOffsetInBits,
+                    lengthInBits,
+                    maxChunkLengthInBits);
+<span class="nc" id="L96">        }</span>
 
         @Override
         public void closeImpl() throws IOException {
-<span class="nc" id="L64">            longIla.close();</span>
-<span class="nc" id="L65">        }</span>
+<span class="nc" id="L100">            longIla.close();</span>
+<span class="nc" id="L101">        }</span>
     }
 
     private static long requiredLengthInLongs(final int offsetInBits, final long lengthInBits) {
-<span class="nc bnc" id="L69" title="All 2 branches missed.">        if (lengthInBits == 0) {</span>
-<span class="nc" id="L70">            return 0;</span>
+<span class="nc bnc" id="L105" title="All 2 branches missed.">        if (lengthInBits == 0) {</span>
+<span class="nc" id="L106">            return 0;</span>
         }
 
-<span class="nc" id="L73">        return lengthInBits / Long.SIZE + (offsetInBits + lengthInBits % Long.SIZE + Long.SIZE - 1) / Long.SIZE;</span>
+<span class="nc" id="L109">        return lengthInBits / Long.SIZE + (offsetInBits + lengthInBits % Long.SIZE + Long.SIZE - 1) / Long.SIZE;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

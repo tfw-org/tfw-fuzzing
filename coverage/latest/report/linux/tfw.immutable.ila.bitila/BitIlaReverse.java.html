@@ -2,6 +2,8 @@
 
 import java.io.IOException;
 import tfw.check.Argument;
+import tfw.check.Arguments;
+import tfw.immutable.Bit;
 
 public final class BitIlaReverse {
     private static final long REVERSE_MASK_32 = 0x00000000FFFFFFFFL;
@@ -16,43 +18,52 @@ public final class BitIlaReverse {
     private static final long NOT_REVERSE_MASK_4 = ~REVERSE_MASK_4;
     private static final long NOT_REVERSE_MASK_2 = ~REVERSE_MASK_2;
     private static final long NOT_REVERSE_MASK_1 = ~REVERSE_MASK_1;
+    private static final String OFFSET = &quot;offset&quot;;
+    private static final String LENGTH = &quot;length&quot;;
 
     private BitIlaReverse() {}
 
     public static void reverse(final long[] array, final long offset, final long length) {
-<span class="nc" id="L23">        Argument.assertNotNull(array, &quot;array&quot;);</span>
-<span class="nc" id="L24">        Argument.assertNotLessThan(offset, 0, &quot;offset&quot;);</span>
-<span class="nc" id="L25">        Argument.assertNotLessThan(length, 0, &quot;length&quot;);</span>
+<span class="nc" id="L27">        Argument.assertNotNull(array, &quot;array&quot;);</span>
 
-<span class="nc" id="L27">        long leadPartial = 0;</span>
-<span class="nc" id="L28">        long leadPartialSize = 0;</span>
-<span class="nc" id="L29">        long offsetMod64 = offset % Long.SIZE;</span>
+<span class="nc" id="L29">        final long arrayLengthInBits = BitIlaUtil.validateArrayLength(array.length, &quot;array.length&quot;) * (long) Long.SIZE;</span>
 
-<span class="nc bnc" id="L31" title="All 2 branches missed.">        if (offsetMod64 != 0) {</span>
-<span class="nc" id="L32">            leadPartialSize = Long.SIZE - offsetMod64;</span>
+<span class="nc" id="L31">        Argument.assertNotLessThan(offset, 0, OFFSET);</span>
+<span class="nc" id="L32">        Argument.assertNotLessThan(length, 0, LENGTH);</span>
+<span class="nc" id="L33">        Argument.assertNotGreaterThan(offset, Bit.MAX_BITS_IN_ARRAY, OFFSET, &quot;MAX_BITS_IN_ARRAY&quot;);</span>
+<span class="nc" id="L34">        Argument.assertNotGreaterThan(length, Bit.MAX_BITS_IN_ARRAY, LENGTH, &quot;MAX_BITS_IN_ARRAY&quot;);</span>
+<span class="nc" id="L35">        Argument.assertNotGreaterThan(offset, arrayLengthInBits, OFFSET, &quot;arrayLengthInBits&quot;);</span>
+<span class="nc" id="L36">        Arguments.checkLessThanOrEqual(length, LENGTH, arrayLengthInBits - offset);</span>
 
-<span class="nc bnc" id="L34" title="All 2 branches missed.">            if (leadPartialSize &gt; length) {</span>
-<span class="nc" id="L35">                leadPartialSize = length;</span>
+<span class="nc" id="L38">        long leadPartial = 0;</span>
+<span class="nc" id="L39">        long leadPartialSize = 0;</span>
+<span class="nc" id="L40">        long offsetMod64 = offset % Long.SIZE;</span>
+
+<span class="nc bnc" id="L42" title="All 2 branches missed.">        if (offsetMod64 != 0) {</span>
+<span class="nc" id="L43">            leadPartialSize = Long.SIZE - offsetMod64;</span>
+
+<span class="nc bnc" id="L45" title="All 2 branches missed.">            if (leadPartialSize &gt; length) {</span>
+<span class="nc" id="L46">                leadPartialSize = length;</span>
             }
 
-<span class="nc" id="L38">            leadPartial = BitIlaUtil.getPartialLong(array, offset, leadPartialSize);</span>
+<span class="nc" id="L49">            leadPartial = BitIlaUtil.getPartialLong(array, offset, leadPartialSize);</span>
         }
 
-<span class="nc" id="L41">        long revLeadPartial = reverseLong(leadPartial);</span>
-<span class="nc" id="L42">        int longsOffset = (int) ((offset + leadPartialSize) / Long.SIZE);</span>
-<span class="nc" id="L43">        int numLongs = (int) ((length - leadPartialSize) / Long.SIZE);</span>
+<span class="nc" id="L52">        long revLeadPartial = reverseLong(leadPartial);</span>
+<span class="nc" id="L53">        int longsOffset = (int) ((offset + leadPartialSize) / Long.SIZE);</span>
+<span class="nc" id="L54">        int numLongs = (int) ((length - leadPartialSize) / Long.SIZE);</span>
 
-<span class="nc bnc" id="L45" title="All 2 branches missed.">        if (numLongs &gt; 0) {</span>
-<span class="nc" id="L46">            reverseLongs(array, longsOffset, numLongs);</span>
+<span class="nc bnc" id="L56" title="All 2 branches missed.">        if (numLongs &gt; 0) {</span>
+<span class="nc" id="L57">            reverseLongs(array, longsOffset, numLongs);</span>
         }
 
-<span class="nc" id="L49">        long trailPartialSize = (length - leadPartialSize) % Long.SIZE;</span>
-<span class="nc" id="L50">        long trailOffset = offset + leadPartialSize + numLongs * (long) Long.SIZE;</span>
-<span class="nc" id="L51">        long trailPartial = BitIlaUtil.getPartialLong(array, trailOffset, trailPartialSize);</span>
-<span class="nc" id="L52">        long revTrailFrag = reverseLong(trailPartial);</span>
+<span class="nc" id="L60">        long trailPartialSize = (length - leadPartialSize) % Long.SIZE;</span>
+<span class="nc" id="L61">        long trailOffset = offset + leadPartialSize + numLongs * (long) Long.SIZE;</span>
+<span class="nc" id="L62">        long trailPartial = BitIlaUtil.getPartialLong(array, trailOffset, trailPartialSize);</span>
+<span class="nc" id="L63">        long revTrailFrag = reverseLong(trailPartial);</span>
 
-<span class="nc bnc" id="L54" title="All 4 branches missed.">        if (numLongs &gt; 0 &amp;&amp; leadPartialSize != trailPartialSize) {</span>
-<span class="nc" id="L55">            BitIlaUtil.copy(</span>
+<span class="nc bnc" id="L65" title="All 4 branches missed.">        if (numLongs &gt; 0 &amp;&amp; leadPartialSize != trailPartialSize) {</span>
+<span class="nc" id="L66">            BitIlaUtil.copy(</span>
                     array,
                     longsOffset * (long) Long.SIZE + trailPartialSize - leadPartialSize,
                     array,
@@ -60,73 +71,73 @@ public final class BitIlaReverse {
                     numLongs * (long) Long.SIZE);
         }
 
-<span class="nc" id="L63">        BitIlaUtil.setLeftJustifiedPartialLong(array, offset, revTrailFrag, trailPartialSize);</span>
-<span class="nc" id="L64">        BitIlaUtil.setLeftJustifiedPartialLong(</span>
+<span class="nc" id="L74">        BitIlaUtil.setLeftJustifiedPartialLong(array, offset, revTrailFrag, trailPartialSize);</span>
+<span class="nc" id="L75">        BitIlaUtil.setLeftJustifiedPartialLong(</span>
                 array, offset + length - leadPartialSize, revLeadPartial, leadPartialSize);
-<span class="nc" id="L66">    }</span>
+<span class="nc" id="L77">    }</span>
 
     private static void reverseLongs(final long[] longs, int longsOffset, int numLongs) {
-<span class="nc" id="L69">        int leftIndex = longsOffset;</span>
-<span class="nc" id="L70">        int rightIndex = longsOffset + numLongs - 1;</span>
+<span class="nc" id="L80">        int leftIndex = longsOffset;</span>
+<span class="nc" id="L81">        int rightIndex = longsOffset + numLongs - 1;</span>
 
-<span class="nc bnc" id="L72" title="All 2 branches missed.">        while (leftIndex &lt; rightIndex) {</span>
-<span class="nc" id="L73">            final long leftLongRev = reverseLong(longs[leftIndex]);</span>
-<span class="nc" id="L74">            final long rightLongRev = reverseLong(longs[rightIndex]);</span>
+<span class="nc bnc" id="L83" title="All 2 branches missed.">        while (leftIndex &lt; rightIndex) {</span>
+<span class="nc" id="L84">            final long leftLongRev = reverseLong(longs[leftIndex]);</span>
+<span class="nc" id="L85">            final long rightLongRev = reverseLong(longs[rightIndex]);</span>
 
-<span class="nc" id="L76">            longs[leftIndex] = rightLongRev;</span>
-<span class="nc" id="L77">            longs[rightIndex] = leftLongRev;</span>
+<span class="nc" id="L87">            longs[leftIndex] = rightLongRev;</span>
+<span class="nc" id="L88">            longs[rightIndex] = leftLongRev;</span>
 
-<span class="nc" id="L79">            leftIndex++;</span>
-<span class="nc" id="L80">            rightIndex--;</span>
-<span class="nc" id="L81">        }</span>
+<span class="nc" id="L90">            leftIndex++;</span>
+<span class="nc" id="L91">            rightIndex--;</span>
+<span class="nc" id="L92">        }</span>
 
-<span class="nc bnc" id="L83" title="All 2 branches missed.">        if (leftIndex == rightIndex) {</span>
-<span class="nc" id="L84">            longs[leftIndex] = reverseLong(longs[leftIndex]);</span>
+<span class="nc bnc" id="L94" title="All 2 branches missed.">        if (leftIndex == rightIndex) {</span>
+<span class="nc" id="L95">            longs[leftIndex] = reverseLong(longs[leftIndex]);</span>
         }
-<span class="nc" id="L86">    }</span>
+<span class="nc" id="L97">    }</span>
 
     private static long reverseLong(final long value) {
-<span class="nc" id="L89">        long reverseValue = (value &amp; REVERSE_MASK_32) &lt;&lt; 32 | (value &amp; NOT_REVERSE_MASK_32) &gt;&gt;&gt; 32;</span>
+<span class="nc" id="L100">        long reverseValue = (value &amp; REVERSE_MASK_32) &lt;&lt; 32 | (value &amp; NOT_REVERSE_MASK_32) &gt;&gt;&gt; 32;</span>
 
-<span class="nc" id="L91">        reverseValue = (reverseValue &amp; REVERSE_MASK_16) &lt;&lt; 16 | (reverseValue &amp; NOT_REVERSE_MASK_16) &gt;&gt;&gt; 16;</span>
-<span class="nc" id="L92">        reverseValue = (reverseValue &amp; REVERSE_MASK_8) &lt;&lt; 8 | (reverseValue &amp; NOT_REVERSE_MASK_8) &gt;&gt;&gt; 8;</span>
-<span class="nc" id="L93">        reverseValue = (reverseValue &amp; REVERSE_MASK_4) &lt;&lt; 4 | (reverseValue &amp; NOT_REVERSE_MASK_4) &gt;&gt;&gt; 4;</span>
-<span class="nc" id="L94">        reverseValue = (reverseValue &amp; REVERSE_MASK_2) &lt;&lt; 2 | (reverseValue &amp; NOT_REVERSE_MASK_2) &gt;&gt;&gt; 2;</span>
-<span class="nc" id="L95">        reverseValue = (reverseValue &amp; REVERSE_MASK_1) &lt;&lt; 1 | (reverseValue &amp; NOT_REVERSE_MASK_1) &gt;&gt;&gt; 1;</span>
+<span class="nc" id="L102">        reverseValue = (reverseValue &amp; REVERSE_MASK_16) &lt;&lt; 16 | (reverseValue &amp; NOT_REVERSE_MASK_16) &gt;&gt;&gt; 16;</span>
+<span class="nc" id="L103">        reverseValue = (reverseValue &amp; REVERSE_MASK_8) &lt;&lt; 8 | (reverseValue &amp; NOT_REVERSE_MASK_8) &gt;&gt;&gt; 8;</span>
+<span class="nc" id="L104">        reverseValue = (reverseValue &amp; REVERSE_MASK_4) &lt;&lt; 4 | (reverseValue &amp; NOT_REVERSE_MASK_4) &gt;&gt;&gt; 4;</span>
+<span class="nc" id="L105">        reverseValue = (reverseValue &amp; REVERSE_MASK_2) &lt;&lt; 2 | (reverseValue &amp; NOT_REVERSE_MASK_2) &gt;&gt;&gt; 2;</span>
+<span class="nc" id="L106">        reverseValue = (reverseValue &amp; REVERSE_MASK_1) &lt;&lt; 1 | (reverseValue &amp; NOT_REVERSE_MASK_1) &gt;&gt;&gt; 1;</span>
 
-<span class="nc" id="L97">        return reverseValue;</span>
+<span class="nc" id="L108">        return reverseValue;</span>
     }
 
     public static BitIla create(final BitIla bitIla) {
-<span class="nc" id="L101">        return new BitIlaImpl(bitIla);</span>
+<span class="nc" id="L112">        return new BitIlaImpl(bitIla);</span>
     }
 
     private static class BitIlaImpl extends AbstractBitIla {
         private final BitIla bitIla;
 
-<span class="nc" id="L107">        private BitIlaImpl(final BitIla bitIla) {</span>
-<span class="nc" id="L108">            Argument.assertNotNull(bitIla, &quot;bitIla&quot;);</span>
+<span class="nc" id="L118">        private BitIlaImpl(final BitIla bitIla) {</span>
+<span class="nc" id="L119">            Argument.assertNotNull(bitIla, &quot;bitIla&quot;);</span>
 
-<span class="nc" id="L110">            this.bitIla = bitIla;</span>
-<span class="nc" id="L111">        }</span>
+<span class="nc" id="L121">            this.bitIla = bitIla;</span>
+<span class="nc" id="L122">        }</span>
 
         @Override
         protected void getImpl(long[] array, long arrayOffsetInBits, long ilaStartInBits, long lengthInBits)
                 throws IOException {
-<span class="nc" id="L116">            bitIla.get(array, arrayOffsetInBits, bitIla.lengthInBits() - ilaStartInBits - lengthInBits, lengthInBits);</span>
+<span class="nc" id="L127">            bitIla.get(array, arrayOffsetInBits, bitIla.lengthInBits() - ilaStartInBits - lengthInBits, lengthInBits);</span>
 
-<span class="nc" id="L118">            reverse(array, arrayOffsetInBits, lengthInBits);</span>
-<span class="nc" id="L119">        }</span>
+<span class="nc" id="L129">            reverse(array, arrayOffsetInBits, lengthInBits);</span>
+<span class="nc" id="L130">        }</span>
 
         @Override
         protected long lengthInBitsImpl() throws IOException {
-<span class="nc" id="L123">            return bitIla.lengthInBits();</span>
+<span class="nc" id="L134">            return bitIla.lengthInBits();</span>
         }
 
         @Override
         protected void closeImpl() throws IOException {
-<span class="nc" id="L128">            bitIla.close();</span>
-<span class="nc" id="L129">        }</span>
+<span class="nc" id="L139">            bitIla.close();</span>
+<span class="nc" id="L140">        }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

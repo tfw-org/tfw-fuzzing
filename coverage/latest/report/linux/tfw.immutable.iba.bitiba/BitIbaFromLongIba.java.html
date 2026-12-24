@@ -3,18 +3,68 @@
 import java.io.IOException;
 import java.math.BigInteger;
 import tfw.check.Arguments;
+import tfw.immutable.Bit;
 import tfw.immutable.iba.longiba.LongIba;
 import tfw.immutable.ila.bitila.BitIlaUtil;
 
 public final class BitIbaFromLongIba {
-<span class="fc" id="L10">    private static final BigInteger LONG_SIZE = BigInteger.valueOf(Long.SIZE);</span>
-<span class="fc" id="L11">    private static final BigInteger LONG_SIZE_MINUS_ONE = LONG_SIZE.subtract(BigInteger.ONE);</span>
+<span class="fc" id="L11">    private static final BigInteger LONG_SIZE = BigInteger.valueOf(Long.SIZE);</span>
+<span class="fc" id="L12">    private static final BigInteger LONG_SIZE_MINUS_ONE = LONG_SIZE.subtract(BigInteger.ONE);</span>
 
     private BitIbaFromLongIba() {}
 
     public static BitIba create(final LongIba longIba, final int firstLongOffsetInBits, final BigInteger lengthInBits)
             throws IOException {
-<span class="fc" id="L17">        return new BitIbaImpl(longIba, firstLongOffsetInBits, lengthInBits);</span>
+<span class="fc" id="L18">        return new BitIbaImpl(longIba, firstLongOffsetInBits, lengthInBits);</span>
+    }
+
+    static long getMaxChunkLengthInBits(final int sourceOffsetInBits) {
+<span class="fc" id="L22">        final long leadingLongCount = (sourceOffsetInBits + Long.SIZE - 1) / Long.SIZE;</span>
+<span class="fc" id="L23">        return Bit.MAX_BITS_IN_ARRAY - leadingLongCount * Long.SIZE;</span>
+    }
+
+    static void copyChunks(
+            final LongIba longIba,
+            final long[] array,
+            final long destinationOffsetInBits,
+            final BigInteger sourceStartInLongs,
+            final int sourceOffsetInBits,
+            final long lengthInBits,
+            final long maxChunkLengthInBits)
+            throws IOException {
+<span class="fc" id="L35">        BigInteger currentSourceStartInLongs = sourceStartInLongs;</span>
+<span class="fc" id="L36">        long currentDestinationOffsetInBits = destinationOffsetInBits;</span>
+<span class="fc" id="L37">        long remainingLengthInBits = lengthInBits;</span>
+
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        while (remainingLengthInBits &gt; 0) {</span>
+<span class="fc" id="L40">            final long chunkLengthInBits = Math.min(remainingLengthInBits, maxChunkLengthInBits);</span>
+<span class="fc" id="L41">            final int chunkLengthInLongs = requiredLengthInLongs(</span>
+<span class="fc" id="L42">                            sourceOffsetInBits, BigInteger.valueOf(chunkLengthInBits))</span>
+<span class="fc" id="L43">                    .intValueExact();</span>
+<span class="fc" id="L44">            final long[] tempArray = new long[chunkLengthInLongs];</span>
+
+<span class="fc" id="L46">            longIba.get(tempArray, 0, currentSourceStartInLongs, chunkLengthInLongs);</span>
+
+<span class="fc" id="L48">            BitIlaUtil.copy(array, currentDestinationOffsetInBits, tempArray, sourceOffsetInBits, chunkLengthInBits);</span>
+
+<span class="fc" id="L50">            currentSourceStartInLongs =</span>
+<span class="fc" id="L51">                    currentSourceStartInLongs.add(BigInteger.valueOf(chunkLengthInBits / Long.SIZE));</span>
+<span class="fc" id="L52">            currentDestinationOffsetInBits += chunkLengthInBits;</span>
+<span class="fc" id="L53">            remainingLengthInBits -= chunkLengthInBits;</span>
+<span class="fc" id="L54">        }</span>
+<span class="fc" id="L55">    }</span>
+
+    private static BigInteger requiredLengthInLongs(final int offsetInBits, final BigInteger lengthInBits) {
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (lengthInBits.signum() == 0) {</span>
+<span class="fc" id="L59">            return BigInteger.ZERO;</span>
+        }
+
+<span class="fc" id="L62">        return lengthInBits</span>
+<span class="fc" id="L63">                .divide(LONG_SIZE)</span>
+<span class="fc" id="L64">                .add(BigInteger.valueOf(offsetInBits)</span>
+<span class="fc" id="L65">                        .add(lengthInBits.remainder(LONG_SIZE))</span>
+<span class="fc" id="L66">                        .add(LONG_SIZE_MINUS_ONE)</span>
+<span class="fc" id="L67">                        .divide(LONG_SIZE));</span>
     }
 
     private static class BitIbaImpl extends AbstractBitIba {
@@ -23,32 +73,32 @@ public final class BitIbaFromLongIba {
         private final BigInteger lengthInBits;
 
         private BitIbaImpl(final LongIba longIba, final int firstLongOffsetInBits, final BigInteger lengthInBits)
-<span class="fc" id="L26">                throws IOException {</span>
-<span class="fc" id="L27">            Arguments.checkNotNull(longIba, &quot;longIba&quot;);</span>
-<span class="fc" id="L28">            Arguments.checkGreaterThanOrEqual(firstLongOffsetInBits, &quot;firstLongOffsetInBits&quot;, 0);</span>
-<span class="fc" id="L29">            Arguments.checkLessThanOrEqual(firstLongOffsetInBits, &quot;firstLongOffsetInBits&quot;, 63);</span>
-<span class="fc" id="L30">            Arguments.checkNotNull(lengthInBits, &quot;lengthInBits&quot;);</span>
-<span class="fc" id="L31">            Arguments.checkGreaterThanOrEqual(lengthInBits, &quot;lengthInBits&quot;, BigInteger.ZERO);</span>
+<span class="fc" id="L76">                throws IOException {</span>
+<span class="fc" id="L77">            Arguments.checkNotNull(longIba, &quot;longIba&quot;);</span>
+<span class="fc" id="L78">            Arguments.checkGreaterThanOrEqual(firstLongOffsetInBits, &quot;firstLongOffsetInBits&quot;, 0);</span>
+<span class="fc" id="L79">            Arguments.checkLessThanOrEqual(firstLongOffsetInBits, &quot;firstLongOffsetInBits&quot;, 63);</span>
+<span class="fc" id="L80">            Arguments.checkNotNull(lengthInBits, &quot;lengthInBits&quot;);</span>
+<span class="fc" id="L81">            Arguments.checkGreaterThanOrEqual(lengthInBits, &quot;lengthInBits&quot;, BigInteger.ZERO);</span>
 
-<span class="fc" id="L33">            final BigInteger requiredLongCount = requiredLengthInLongs(firstLongOffsetInBits, lengthInBits);</span>
+<span class="fc" id="L83">            final BigInteger requiredLongCount = requiredLengthInLongs(firstLongOffsetInBits, lengthInBits);</span>
 
-<span class="fc bfc" id="L35" title="All 2 branches covered.">            if (requiredLongCount.signum() &gt; 0) {</span>
-<span class="fc" id="L36">                Arguments.checkLessThanOrEqual(requiredLongCount, &quot;requiredLongCount&quot;, longIba.length());</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            if (requiredLongCount.signum() &gt; 0) {</span>
+<span class="fc" id="L86">                Arguments.checkLessThanOrEqual(requiredLongCount, &quot;requiredLongCount&quot;, longIba.length());</span>
             }
 
-<span class="fc" id="L39">            this.longIba = longIba;</span>
-<span class="fc" id="L40">            this.firstLongOffsetInBits = firstLongOffsetInBits;</span>
-<span class="fc" id="L41">            this.lengthInBits = lengthInBits;</span>
-<span class="fc" id="L42">        }</span>
+<span class="fc" id="L89">            this.longIba = longIba;</span>
+<span class="fc" id="L90">            this.firstLongOffsetInBits = firstLongOffsetInBits;</span>
+<span class="fc" id="L91">            this.lengthInBits = lengthInBits;</span>
+<span class="fc" id="L92">        }</span>
 
         @Override
         protected void closeImpl() throws IOException {
-<span class="fc" id="L46">            longIba.close();</span>
-<span class="fc" id="L47">        }</span>
+<span class="fc" id="L96">            longIba.close();</span>
+<span class="fc" id="L97">        }</span>
 
         @Override
         protected BigInteger lengthInBitsImpl() throws IOException {
-<span class="fc" id="L51">            return lengthInBits;</span>
+<span class="fc" id="L101">            return lengthInBits;</span>
         }
 
         @Override
@@ -58,35 +108,20 @@ public final class BitIbaFromLongIba {
                 final BigInteger ibaStartInBits,
                 final long lengthInBits)
                 throws IOException {
-<span class="fc" id="L61">            final BigInteger ibaStartInLongs = ibaStartInBits.divide(LONG_SIZE);</span>
-<span class="fc" id="L62">            final int ibaStartOffsetInBits = ibaStartInBits.remainder(LONG_SIZE).intValueExact();</span>
-<span class="fc" id="L63">            final int sourceOffsetInBits = firstLongOffsetInBits + ibaStartOffsetInBits;</span>
+<span class="fc" id="L111">            final BigInteger sourceStartInLongs = ibaStartInBits.divide(LONG_SIZE);</span>
+<span class="fc" id="L112">            final int sourceOffsetInBits =</span>
+<span class="fc" id="L113">                    firstLongOffsetInBits + ibaStartInBits.remainder(LONG_SIZE).intValueExact();</span>
+<span class="fc" id="L114">            final long maxChunkLengthInBits = getMaxChunkLengthInBits(sourceOffsetInBits);</span>
 
-<span class="fc" id="L65">            final BigInteger requiredLengthInLongs = BigInteger.valueOf(sourceOffsetInBits)</span>
-<span class="fc" id="L66">                    .add(BigInteger.valueOf(lengthInBits))</span>
-<span class="fc" id="L67">                    .add(LONG_SIZE_MINUS_ONE)</span>
-<span class="fc" id="L68">                    .divide(LONG_SIZE);</span>
-<span class="fc" id="L69">            final int lengthInLongs = requiredLengthInLongs.intValueExact();</span>
-
-<span class="fc" id="L71">            final long[] tempArray = new long[lengthInLongs];</span>
-
-<span class="fc" id="L73">            longIba.get(tempArray, 0, ibaStartInLongs, lengthInLongs);</span>
-
-<span class="fc" id="L75">            BitIlaUtil.copy(array, arrayOffsetInBits, tempArray, sourceOffsetInBits, lengthInBits);</span>
-<span class="fc" id="L76">        }</span>
-
-        private static BigInteger requiredLengthInLongs(final int offsetInBits, final BigInteger lengthInBits) {
-<span class="fc bfc" id="L79" title="All 2 branches covered.">            if (lengthInBits.signum() == 0) {</span>
-<span class="fc" id="L80">                return BigInteger.ZERO;</span>
-            }
-
-<span class="fc" id="L83">            return lengthInBits</span>
-<span class="fc" id="L84">                    .divide(LONG_SIZE)</span>
-<span class="fc" id="L85">                    .add(BigInteger.valueOf(offsetInBits)</span>
-<span class="fc" id="L86">                            .add(lengthInBits.remainder(LONG_SIZE))</span>
-<span class="fc" id="L87">                            .add(LONG_SIZE_MINUS_ONE)</span>
-<span class="fc" id="L88">                            .divide(LONG_SIZE));</span>
-        }
+<span class="fc" id="L116">            copyChunks(</span>
+                    longIba,
+                    array,
+                    arrayOffsetInBits,
+                    sourceStartInLongs,
+                    sourceOffsetInBits,
+                    lengthInBits,
+                    maxChunkLengthInBits);
+<span class="fc" id="L124">        }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>
