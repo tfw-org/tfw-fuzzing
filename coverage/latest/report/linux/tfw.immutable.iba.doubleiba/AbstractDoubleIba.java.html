@@ -6,23 +6,23 @@ import tfw.check.Arguments;
 import tfw.immutable.iba.AbstractIba;
 import tfw.immutable.iba.ImmutableBigIntegerArrayUtil;
 
-<span class="nc" id="L9">public abstract class AbstractDoubleIba extends AbstractIba implements DoubleIba {</span>
+<span class="fc" id="L9">public abstract class AbstractDoubleIba extends AbstractIba implements DoubleIba {</span>
     protected abstract void getImpl(final double[] array, int arrayOffset, BigInteger ibaStart, int length)
             throws IOException;
 
     @Override
     public final void get(double[] array, int arrayOffset, BigInteger ibaStart, int length) throws IOException {
-<span class="nc" id="L15">        checkClosed();</span>
+<span class="fc" id="L15">        checkClosed();</span>
 
-<span class="nc" id="L17">        Arguments.checkNotNull(array, &quot;array&quot;);</span>
-<span class="nc" id="L18">        ImmutableBigIntegerArrayUtil.validateGetParameters(array.length, arrayOffset, ibaStart, length(), length);</span>
+<span class="fc" id="L17">        Arguments.checkNotNull(array, &quot;array&quot;);</span>
+<span class="fc" id="L18">        ImmutableBigIntegerArrayUtil.validateGetParameters(array.length, arrayOffset, ibaStart, length(), length);</span>
 
-<span class="nc bnc" id="L20" title="All 2 branches missed.">        if (length == 0) {</span>
-<span class="nc" id="L21">            return;</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        if (length == 0) {</span>
+<span class="fc" id="L21">            return;</span>
         }
 
-<span class="nc" id="L24">        getImpl(array, arrayOffset, ibaStart, length);</span>
-<span class="nc" id="L25">    }</span>
+<span class="fc" id="L24">        getImpl(array, arrayOffset, ibaStart, length);</span>
+<span class="fc" id="L25">    }</span>
 }
 // AUTO GENERATED FROM TEMPLATE
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>
