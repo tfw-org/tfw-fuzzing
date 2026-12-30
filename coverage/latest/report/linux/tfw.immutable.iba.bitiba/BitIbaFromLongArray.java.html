@@ -2,7 +2,6 @@
 
 import java.io.IOException;
 import java.math.BigInteger;
-import tfw.immutable.iba.longiba.LongIbaFromLongIla;
 import tfw.immutable.ila.longila.LongIlaFromArray;
 
 public final class BitIbaFromLongArray {
@@ -12,8 +11,7 @@ public final class BitIbaFromLongArray {
 
     public static BitIba create(final long[] array, final int firstLongOffsetInBits, final BigInteger lengthInBits)
             throws IOException {
-<span class="nc" id="L15">        return BitIbaFromLongIba.create(</span>
-<span class="nc" id="L16">                LongIbaFromLongIla.create(LongIlaFromArray.create(array)), firstLongOffsetInBits, lengthInBits);</span>
+<span class="fc" id="L14">        return BitIbaFromLongIla.create(LongIlaFromArray.create(array), firstLongOffsetInBits, lengthInBits);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.7.202105040129</span></div></body></html>

@@ -1,4 +1,5 @@
 ObjectIbaFactoryFromArrayFuzzer
+BitIbaFactoryFromLongArrayFuzzer
 ObjectIlaFactoryDecimateFuzzer
 LongIlaFactoryDivideFuzzer
 FloatIlaFactoryFromArrayFuzzer
@@ -11,6 +12,7 @@ CharIlaFactoryBoundFuzzer
 CharIlaFactoryDecimateFuzzer
 LongIlaFactoryConcatenateFuzzer
 ShortIlaFactoryDecimateFuzzer
+BitIbaFactoryFromLongIlaFactoryFuzzer
 DoubleIlaFactoryBoundFuzzer
 IntIlaFactoryAddFuzzer
 ByteIlaFactoryBoundFuzzer
